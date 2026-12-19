@@ -107,6 +107,9 @@ const assignNameInput = document.getElementById('assignNameInput');
 const assignLetterGrid = document.getElementById('assignLetterGrid');
 const btnAssignDiscard = document.getElementById('btnAssignDiscard');
 const btnAssignSave = document.getElementById('btnAssignSave');
+const drawConfirmActions = document.getElementById('drawConfirmActions');
+const btnDrawCancel = document.getElementById('btnDrawCancel');
+const btnDrawConfirm = document.getElementById('btnDrawConfirm');
 const viewTableWrap = document.querySelector('#viewSheet .focus-table-wrap');
 const focusTableWrap = document.querySelector('#focusPanel .focus-table-wrap');
 const annoBadgeList = Object.entries(annoGroups);
@@ -818,8 +821,12 @@ function updateAnnotationOverlay() {
       item.handleR?.setAttribute('x', (pR.x - 2.5).toFixed(1));
       item.handleR?.setAttribute('y', (pR.y - 2.5).toFixed(1));
     } else if (item.type === 'circle') {
+      const r = item.radiusPx || 26;
       item.circleEl?.setAttribute('cx', pC.x.toFixed(1));
       item.circleEl?.setAttribute('cy', pC.y.toFixed(1));
+      item.circleEl?.setAttribute('r', r.toFixed(1));
+      item.handleResize?.setAttribute('x', (pC.x + r - 3).toFixed(1));
+      item.handleResize?.setAttribute('y', (pC.y - 3).toFixed(1));
     }
     if (item.badge) {
       item.badge.style.opacity = visibility.toFixed(3);
@@ -848,6 +855,43 @@ let customIdCounter = 1;
 let drawStartLocal = null;
 let drawStartScreen = null;
 let pendingDraft = null;
+let adjustingDraft = null;
+let draggingHandleSide = null; // 'left' | 'right' | 'circle-move' | 'circle-resize' | null
+
+function setDrawConfirmMode(draft) {
+  adjustingDraft = draft || null;
+  const active = Boolean(draft);
+  phoneFrame.dataset.drawConfirm = String(active);
+  drawConfirmActions?.setAttribute('aria-hidden', String(!active));
+  if (draft) {
+    draft.group?.classList.add('is-draft');
+    updateToolHint(
+      draft.type === 'circle' ? 'Move/resize or tap ✓' : 'Adjust ends or tap ✓'
+    );
+  }
+}
+
+function discardAdjustingDraft() {
+  if (!adjustingDraft) return;
+  const d = adjustingDraft;
+  setDrawConfirmMode(null);
+  removeCustomAnnotationDOM(d.id);
+  updateToolHint(TOOL_HINTS[activeToolName] || TOOL_HINTS.select);
+}
+
+btnDrawCancel?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  discardAdjustingDraft();
+});
+
+btnDrawConfirm?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!adjustingDraft) return;
+  const draft = adjustingDraft;
+  draft.group?.classList.remove('is-draft');
+  setDrawConfirmMode(null);
+  openAssignSheet(draft);
+});
 
 function nextAnnotationLetter() {
   for (const letter of LETTERS_POOL) {
@@ -879,7 +923,13 @@ function getLocalPointFromEvent(e) {
 function cancelDrawDraft() {
   drawStartLocal = null;
   drawStartScreen = null;
+  draggingHandleSide = null;
   if (drawPreviewLayer) drawPreviewLayer.style.display = 'none';
+  if (adjustingDraft) {
+    const d = adjustingDraft;
+    setDrawConfirmMode(null);
+    removeCustomAnnotationDOM(d.id);
+  }
 }
 
 function createCustomAnnotationDOM(data) {
@@ -921,12 +971,46 @@ function createCustomAnnotationDOM(data) {
     refs.lineR = lineR;
     refs.handleL = handleL;
     refs.handleR = handleR;
+
+    const startHandleDrag = (side) => (e) => {
+      if (!adjustingDraft || adjustingDraft.id !== refs.id) return;
+      e.stopPropagation();
+      e.preventDefault();
+      draggingHandleSide = side;
+    };
+    handleL.addEventListener('pointerdown', startHandleDrag('left'));
+    handleR.addEventListener('pointerdown', startHandleDrag('right'));
   } else {
     const circleEl = document.createElementNS(SVG_NS, 'circle');
     circleEl.setAttribute('class', 'anno-circle-ring');
-    circleEl.setAttribute('r', '26');
-    group.appendChild(circleEl);
+    const initR = data.radiusPx || 26;
+    circleEl.setAttribute('r', String(initR));
+    refs.radiusPx = initR;
+
+    const handleResize = document.createElementNS(SVG_NS, 'rect');
+    handleResize.setAttribute('class', 'anno-handle anno-handle-resize');
+    handleResize.setAttribute('width', '6');
+    handleResize.setAttribute('height', '6');
+    handleResize.setAttribute('fill', '#FFFFFF');
+    handleResize.setAttribute('stroke', '#031530');
+    handleResize.setAttribute('stroke-width', '1.2');
+
+    group.append(circleEl, handleResize);
     refs.circleEl = circleEl;
+    refs.handleResize = handleResize;
+
+    circleEl.addEventListener('pointerdown', (e) => {
+      if (!adjustingDraft || adjustingDraft.id !== refs.id) return;
+      e.stopPropagation();
+      e.preventDefault();
+      draggingHandleSide = 'circle-move';
+    });
+    handleResize.addEventListener('pointerdown', (e) => {
+      if (!adjustingDraft || adjustingDraft.id !== refs.id) return;
+      e.stopPropagation();
+      e.preventDefault();
+      draggingHandleSide = 'circle-resize';
+    });
   }
 
   customAnnoSvgLayer?.appendChild(group);
@@ -937,8 +1021,16 @@ function createCustomAnnotationDOM(data) {
   badge.dataset.measure = data.label;
   badge.textContent = data.label;
   badge.setAttribute('aria-label', `Measurement annotation ${data.label}`);
+  badge.addEventListener('pointerdown', (e) => {
+    if (adjustingDraft && adjustingDraft.id === refs.id && refs.type === 'circle') {
+      e.stopPropagation();
+      e.preventDefault();
+      draggingHandleSide = 'circle-move';
+    }
+  });
   badge.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (adjustingDraft && adjustingDraft.id === refs.id) return;
     if (
       phoneFrame.dataset.mode === 'annotate' &&
       phoneFrame.dataset.toolsOpen === 'true' &&
@@ -1185,7 +1277,40 @@ assignNameInput?.addEventListener('keydown', (e) => {
   }
 });
 
-wrap.addEventListener('pointermove', (e) => {
+window.addEventListener('pointermove', (e) => {
+  if (draggingHandleSide && adjustingDraft) {
+    if (draggingHandleSide === 'circle-move') {
+      adjustingDraft.center = getLocalPointFromEvent(e);
+      updateAnnotationOverlay();
+      return;
+    }
+    if (draggingHandleSide === 'circle-resize') {
+      const w = wrap.clientWidth || 393;
+      const h = wrap.clientHeight || 600;
+      const rect = wrap.getBoundingClientRect();
+      const curX = ((e.clientX - rect.left) / rect.width) * w;
+      const curY = ((e.clientY - rect.top) / rect.height) * h;
+      const pC = projectToViewport(adjustingDraft.center, w, h);
+      const dist = Math.hypot(curX - pC.x, curY - pC.y);
+      adjustingDraft.radiusPx = Math.max(16, Math.min(92, dist));
+      updateAnnotationOverlay();
+      return;
+    }
+    const pt = getLocalPointFromEvent(e);
+    if (draggingHandleSide === 'left') {
+      if (Math.abs(pt.y - adjustingDraft.right.y) < 0.08) pt.y = adjustingDraft.right.y;
+      adjustingDraft.left = pt;
+    } else {
+      if (Math.abs(pt.y - adjustingDraft.left.y) < 0.08) pt.y = adjustingDraft.left.y;
+      adjustingDraft.right = pt;
+    }
+    adjustingDraft.center = new THREE.Vector3()
+      .addVectors(adjustingDraft.left, adjustingDraft.right)
+      .multiplyScalar(0.5);
+    updateAnnotationOverlay();
+    return;
+  }
+
   if (!drawStartLocal || activeToolName !== 'line' || !drawPreviewLine) return;
   const w = wrap.clientWidth || 393;
   const h = wrap.clientHeight || 600;
@@ -1200,16 +1325,24 @@ wrap.addEventListener('pointermove', (e) => {
   drawPreviewLine.setAttribute('y2', curY.toFixed(1));
 });
 
+window.addEventListener('pointerup', () => {
+  if (draggingHandleSide) {
+    draggingHandleSide = null;
+  }
+});
+
 wrap.addEventListener('click', (e) => {
   if (phoneFrame.dataset.mode !== 'annotate' || phoneFrame.dataset.toolsOpen !== 'true') return;
   if (phoneFrame.dataset.assignOpen === 'true') return;
+  if (adjustingDraft) return; // Wait for user to adjust ends and tap green ✓ or ×
 
   if (activeToolName === 'circle') {
     const center = getLocalPointFromEvent(e);
     const label = nextAnnotationLetter();
-    const draft = createCustomAnnotationDOM({ type: 'circle', label, center });
+    const draft = createCustomAnnotationDOM({ type: 'circle', label, center, radiusPx: 26 });
     updateAnnotationOverlay();
-    openAssignSheet(draft);
+    // Let user drag to move/resize the circle, then tap green ✓ to assign measurement
+    setDrawConfirmMode(draft);
     return;
   }
 
@@ -1244,7 +1377,8 @@ wrap.addEventListener('click', (e) => {
       const label = nextAnnotationLetter();
       const draft = createCustomAnnotationDOM({ type: 'line', label, left, right, center });
       updateAnnotationOverlay();
-      openAssignSheet(draft);
+      // Show green ✓ confirm circle & draggable handles BEFORE opening Assign sheet
+      setDrawConfirmMode(draft);
     }
   }
 });

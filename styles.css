@@ -746,6 +746,40 @@ body {
   display: inline-flex;
 }
 
+/* Draft Line Confirm / Cancel actions beside hint chip */
+.draw-confirm-actions {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  pointer-events: auto;
+  animation: hintFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.phone-frame[data-mode="annotate"][data-draw-confirm="true"] .draw-confirm-actions {
+  display: inline-flex;
+}
+
+.phone-frame[data-mode="annotate"][data-draw-confirm="true"] .anno-group.is-draft .anno-handle {
+  opacity: 1;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.phone-frame[data-mode="annotate"][data-draw-confirm="true"] .anno-group.is-draft .anno-circle-ring {
+  cursor: move;
+  pointer-events: auto;
+  stroke-dasharray: 4 3;
+}
+
+.phone-frame[data-mode="annotate"][data-draw-confirm="true"] .anno-group.is-draft .anno-handle-resize {
+  cursor: ew-resize;
+}
+
+.phone-frame[data-mode="annotate"][data-draw-confirm="true"] .anno-group.is-draft .anno-handle:active {
+  cursor: grabbing;
+}
+
 /* Lift floating controls cleanly above the Tools drawer when open */
 .floating-controls {
   transition: bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
