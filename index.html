@@ -7,41 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <main class="stage">
     <!-- Mobile Device Frame (393 x 852 logical px matching 473 x 1024 reference) -->
     <div class="phone-frame" id="phoneFrame" data-mode="view" role="application" aria-label="Loominous 3D Garment Annotation Prototype">
-      <!-- 1. Top Navy Header (Status Bar + Home App Row + Nav Bar) -->
+      <!-- 1. Top Navy Header (Home App Row + Nav Bar) -->
       <header class="top-header">
-        <!-- iOS Status Bar -->
-        <div class="status-bar" aria-hidden="true">
-          <span class="status-time">9:41</span>
-          <div class="status-icons">
-            <!-- Cellular Signal -->
-            <svg class="icon-signal" width="18" height="12" viewBox="0 0 18 12" fill="none">
-              <rect x="0.5" y="7.5" width="3" height="4" rx="0.9" fill="#FFFFFF" />
-              <rect x="5" y="5.2" width="3" height="6.3" rx="0.9" fill="#FFFFFF" />
-              <rect x="9.5" y="2.8" width="3" height="8.7" rx="0.9" fill="#FFFFFF" />
-              <rect x="14" y="0.5" width="3" height="11" rx="0.9" fill="#FFFFFF" />
-            </svg>
-            <!-- Wi-Fi -->
-            <svg class="icon-wifi" width="16" height="12" viewBox="0 0 16 12" fill="none">
-              <path d="M8 9.6C8.66 9.6 9.2 10.14 9.2 10.8C9.2 11.46 8.66 12 8 12C7.34 12 6.8 11.46 6.8 10.8C6.8 10.14 7.34 9.6 8 9.6Z" fill="#FFFFFF"/>
-              <path d="M4.75 7.35C5.63 6.53 6.76 6.08 8 6.08C9.24 6.08 10.37 6.53 11.25 7.35" stroke="#FFFFFF" stroke-width="1.55" stroke-linecap="round"/>
-              <path d="M2.25 4.85C3.81 3.39 5.81 2.58 8 2.58C10.19 2.58 12.19 3.39 13.75 4.85" stroke="#FFFFFF" stroke-width="1.55" stroke-linecap="round"/>
-              <path d="M0.8 2.55C2.78 0.8 5.28 -0.1 8 -0.1C10.72 -0.1 13.22 0.8 15.2 2.55" stroke="#FFFFFF" stroke-width="1.55" stroke-linecap="round" opacity="0.0"/>
-            </svg>
-            <!-- Battery -->
-            <svg class="icon-battery" width="26" height="12" viewBox="0 0 26 12" fill="none">
-              <rect x="0.75" y="0.75" width="21.5" height="10.5" rx="3" stroke="rgba(255,255,255,0.45)" stroke-width="1.1"/>
-              <rect x="2.4" y="2.4" width="18.2" height="7.2" rx="1.6" fill="#FFFFFF"/>
-              <path d="M23.6 4.1V7.9C24.45 7.6 25 6.85 25 6C25 5.15 24.45 4.4 23.6 4.1Z" fill="rgba(255,255,255,0.55)"/>
-            </svg>
-          </div>
-        </div>
-
         <!-- Home App Bar (visible only in View Only / Home mode) -->
         <div class="app-bar" id="appBar" aria-label="Primary app navigation">
           <button class="app-icon-btn app-menu-btn" id="btnMenu" type="button" aria-label="Open menu">

@@ -82,37 +82,16 @@ body {
 }
 
 /* ==========================================================================
-   1. Top Navy Header (Dynamic height: Home has extra app bar row)
+   1. Top Navy Header (clean production header with safe-area support)
    ========================================================================== */
 .top-header {
   flex: 0 0 auto;
+  padding-top: max(8px, env(safe-area-inset-top));
   background: var(--navy-deep);
   border-bottom: 1px solid rgba(255, 255, 255, 0.22);
   display: flex;
   flex-direction: column;
   z-index: 20;
-}
-
-.status-bar {
-  height: 48px;
-  padding: 15px 26px 0 34px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.status-time {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-sans);
-  font-size: 15.5px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--white);
-}
-
-.status-icons {
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 
 /* Home App Bar Row (smoothly collapses in Annotation Mode) */
@@ -490,7 +469,7 @@ body {
   flex: 1 1 auto;
   width: 100%;
   overflow: hidden;
-  background: #8da6bb;
+  background: #9cb0c0;
 }
 
 /* Fixed 393 x 600 stage layers pinned to bottom so background size & 3D scale never jump */
