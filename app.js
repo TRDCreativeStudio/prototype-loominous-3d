@@ -21,7 +21,10 @@ const modeBar = document.getElementById('modeBar');
 const modeDetails = document.getElementById('modeDetails');
 const modeDimensionText = document.getElementById('modeDimensionText');
 const dimIndicator = document.getElementById('dimensionIndicator');
-const dimButtons = Array.from(document.querySelectorAll('.dimension-seg-btn'));
+const dimButtons = Array.from(document.querySelectorAll('.dimension-seg-btn[data-dim]'));
+const modeSegButtons = Array.from(document.querySelectorAll('.mode-seg-btn[data-mode-option]'));
+const sceneTabs = Array.from(document.querySelectorAll('.scene-tab'));
+const scenePanes = Array.from(document.querySelectorAll('.scene-sheet-pane'));
 const btnTools = document.getElementById('btnTools');
 const toolsDrawer = document.getElementById('toolsDrawer');
 const toolItems = Array.from(document.querySelectorAll('.tool-item'));
@@ -1787,6 +1790,11 @@ function setAppMode(mode) {
   const next = mode === 'annotate' ? 'annotate' : 'view';
   phoneFrame.dataset.mode = next;
   modeLabel.textContent = next === 'annotate' ? 'Annotation Mode' : 'View Only';
+  modeSegButtons.forEach((btn) => {
+    const active = btn.dataset.modeOption === next;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
   setModeDetailsOpen(false);
   setFocusOpen(false);
   setViewSheetOpen(false);
@@ -1799,6 +1807,29 @@ function setAppMode(mode) {
     setToolsOpen(false);
   }
 }
+
+modeSegButtons.forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setAppMode(btn.dataset.modeOption);
+  });
+});
+
+function setSceneTab(tabKey) {
+  const key = tabKey === 'lighting' ? 'lighting' : 'background';
+  sceneTabs.forEach((tab) => {
+    const active = tab.dataset.sceneTab === key;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+  scenePanes.forEach((pane) => {
+    pane.classList.toggle('is-active', pane.dataset.scenePane === key);
+  });
+}
+
+sceneTabs.forEach((tab) => {
+  tab.addEventListener('click', () => setSceneTab(tab.dataset.sceneTab));
+});
 
 btnTools?.addEventListener('click', () => {
   const currentlyOpen = phoneFrame.dataset.toolsOpen === 'true';
@@ -1916,16 +1947,9 @@ btnBackToView?.addEventListener('click', (e) => {
 });
 
 function setLightSheetOpen(open) {
-  const isOpen = Boolean(open);
-  if (isOpen) {
-    setMoreSheetOpen(false);
-    setBgSheetOpen(false);
-    setCameraSheetOpen(false);
-  }
-  phoneFrame.dataset.lightOpen = String(isOpen);
-  btnLightSliders?.setAttribute('aria-expanded', String(isOpen));
-  lightSheet?.setAttribute('aria-hidden', String(!isOpen));
-  lightSheetBackdrop?.setAttribute('aria-hidden', String(!isOpen));
+  // Merged into #bgSheet Lighting tab
+  setBgSheetOpen(open);
+  if (open) setSceneTab('lighting');
 }
 
 function updateSliderFill(input) {
@@ -2250,6 +2274,709 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------------------------------------------------------------------------
+// 6c. RTO (Ready To Order) Version Controller
+// ---------------------------------------------------------------------------
+const versionSegButtons = Array.from(document.querySelectorAll('.version-seg-btn[data-version-option]'));
+const navTitleSection = document.querySelector('.nav-title-section');
+const navTitleItem = document.querySelector('.nav-title-item');
+const rtoDockTabs = Array.from(document.querySelectorAll('.rto-dock-tab'));
+const rtoSheet = document.getElementById('rtoSheet');
+const btnRtoSheetClose = document.getElementById('btnRtoSheetClose');
+const rtoSheetTabs = Array.from(document.querySelectorAll('.rto-sheet-tab'));
+const rtoSheetPanes = Array.from(document.querySelectorAll('.rto-sheet-pane'));
+const rtoImageInput = document.getElementById('rtoImageInput');
+const rtoThumbsList = document.getElementById('rtoThumbsList');
+const rtoGarmentOverlay = document.getElementById('rtoGarmentOverlay');
+const rtoTextsLayer = document.getElementById('rtoTextsLayer');
+const rtoTextsList = document.getElementById('rtoTextsList');
+const btnRtoAddText = document.getElementById('btnRtoAddText');
+const rtoImageWrap = document.getElementById('rtoImageWrap');
+const rtoImagePatch = document.getElementById('rtoImagePatch');
+const rtoResizeHandle = document.getElementById('rtoResizeHandle');
+const rtoTextInput = document.getElementById('rtoTextInput');
+const rtoTextSwatches = Array.from(document.querySelectorAll('.rto-swatch[data-text-color]'));
+const rtoGarmentSwatches = Array.from(document.querySelectorAll('.rto-garment-swatch[data-garment-color]'));
+const btnRtoUndo = document.getElementById('btnRtoUndo');
+const btnRtoDelete = document.getElementById('btnRtoDelete');
+const btnRtoSave = document.getElementById('btnRtoSave');
+const btnRtoCancel = document.getElementById('btnRtoCancel');
+
+const RTO_ANCHOR = new THREE.Vector3(-0.24, 0.42, 0.42);
+const rtoImages = [];
+const rtoTexts = [];
+let rtoNextId = 1;
+let rtoNextTextId = 1;
+let rtoActiveTextColor = '#031530';
+let rtoActiveTextObj = null;
+let rtoTextDragMode = null; // 'move' | 'resize' | null
+let rtoTextResizeStart = null;
+const rtoDefaultShirtColor = '#eef1f7';
+
+function setRtoSheetTab(tabKey) {
+  const valid = ['images', 'text', 'colour'];
+  const key = valid.includes(tabKey) ? tabKey : 'images';
+  rtoSheet?.setAttribute('data-rto-active-tab', key);
+  rtoSheetTabs.forEach((tab) => {
+    const active = tab.dataset.rtoSheetTab === key;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+  rtoSheetPanes.forEach((pane) => {
+    pane.classList.toggle('is-active', pane.dataset.rtoPane === key);
+  });
+}
+
+function setRtoSheetOpen(open, tabKey = null) {
+  const isOpen = Boolean(open) && phoneFrame.dataset.version === 'rto';
+  if (isOpen) {
+    setMoreSheetOpen(false);
+    setBgSheetOpen(false);
+    setCameraSheetOpen(false);
+    setModeDetailsOpen(false);
+    setViewSheetOpen(false);
+    if (tabKey) setRtoSheetTab(tabKey);
+  }
+  phoneFrame.dataset.rtoSheetOpen = String(isOpen);
+  rtoSheet?.setAttribute('aria-hidden', String(!isOpen));
+}
+
+function renderRtoThumbs() {
+  if (!rtoThumbsList) return;
+  rtoThumbsList.innerHTML = '';
+
+  rtoImages.forEach((imgObj) => {
+    const card = document.createElement('div');
+    card.className = `rto-thumb-card${imgObj.visible ? '' : ' is-hidden'}`;
+    card.innerHTML = `
+      <img src="${imgObj.url}" alt="Uploaded graphic" />
+      <button class="rto-thumb-action rto-thumb-eye" type="button" aria-label="${imgObj.visible ? 'Hide image' : 'Show image'}">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+          <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z" stroke="#031530" stroke-width="2"/>
+          <circle cx="12" cy="12" r="3" stroke="#031530" stroke-width="2"/>
+          ${imgObj.visible ? '' : '<line x1="4" y1="20" x2="20" y2="4" stroke="#031530" stroke-width="2" stroke-linecap="round"/>'}
+        </svg>
+      </button>
+      <button class="rto-thumb-action rto-thumb-remove" type="button" aria-label="Remove image">
+        <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+          <path d="M2 2L10 10M10 2L2 10" stroke="#031530" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    `;
+
+    card.querySelector('.rto-thumb-eye')?.addEventListener('click', () => {
+      imgObj.visible = !imgObj.visible;
+      syncRtoImagePatch();
+      renderRtoThumbs();
+    });
+
+    card.querySelector('.rto-thumb-remove')?.addEventListener('click', () => {
+      const idx = rtoImages.findIndex((i) => i.id === imgObj.id);
+      if (idx !== -1) rtoImages.splice(idx, 1);
+      syncRtoImagePatch();
+      renderRtoThumbs();
+    });
+
+    rtoThumbsList.appendChild(card);
+  });
+}
+
+let rtoImageSize = 56;
+let rtoDragMode = null; // 'move' | 'resize' | null
+let rtoResizeStart = null;
+
+function syncRtoImagePatch() {
+  if (!rtoImagePatch || !rtoImageWrap) return;
+  const active = [...rtoImages].reverse().find((i) => i.visible);
+  if (active) {
+    rtoImagePatch.src = active.url;
+    rtoImagePatch.style.width = `${rtoImageSize}px`;
+    rtoImagePatch.style.height = `${rtoImageSize}px`;
+    rtoImageWrap.classList.add('is-visible');
+  } else {
+    rtoImagePatch.removeAttribute('src');
+    rtoImageWrap.classList.remove('is-visible');
+  }
+}
+
+// Drag image patch to reposition on the 3D garment (also records Undo step on pointerup)
+rtoImageWrap?.addEventListener('pointerdown', (e) => {
+  if (phoneFrame.dataset.version !== 'rto' || phoneFrame.dataset.mode !== 'annotate') return;
+  if (e.target === rtoResizeHandle) return;
+  e.stopPropagation();
+  e.preventDefault();
+  const activeImg = [...rtoImages].reverse().find((i) => i.visible);
+  if (activeImg) enterRtoEditItem('image', activeImg.id);
+  rtoPendingDragSnapshot = {
+    type: 'image',
+    anchor: RTO_ANCHOR.clone(),
+    size: rtoImageSize,
+  };
+  rtoDragMode = 'move';
+  controls.enabled = false;
+});
+
+// Drag bottom-right corner handle to resize image live (also records Undo step on pointerup)
+rtoResizeHandle?.addEventListener('pointerdown', (e) => {
+  if (phoneFrame.dataset.version !== 'rto' || phoneFrame.dataset.mode !== 'annotate') return;
+  e.stopPropagation();
+  e.preventDefault();
+  const activeImg = [...rtoImages].reverse().find((i) => i.visible);
+  if (activeImg) enterRtoEditItem('image', activeImg.id);
+  rtoPendingDragSnapshot = {
+    type: 'image',
+    anchor: RTO_ANCHOR.clone(),
+    size: rtoImageSize,
+  };
+  rtoDragMode = 'resize';
+  rtoResizeStart = {
+    x: e.clientX,
+    y: e.clientY,
+    size: rtoImageSize,
+  };
+  controls.enabled = false;
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!rtoDragMode) return;
+  if (rtoDragMode === 'move') {
+    const pt = getLocalPointFromEvent(e);
+    RTO_ANCHOR.copy(pt);
+    updateRtoGarmentOverlay();
+    return;
+  }
+  if (rtoDragMode === 'resize' && rtoResizeStart) {
+    const delta = Math.max(e.clientX - rtoResizeStart.x, e.clientY - rtoResizeStart.y);
+    rtoImageSize = Math.max(28, Math.min(132, Math.round(rtoResizeStart.size + delta)));
+    if (rtoImagePatch) {
+      rtoImagePatch.style.width = `${rtoImageSize}px`;
+      rtoImagePatch.style.height = `${rtoImageSize}px`;
+    }
+  }
+});
+
+window.addEventListener('pointerup', () => {
+  if (!rtoDragMode) return;
+  if (rtoPendingDragSnapshot && rtoPendingDragSnapshot.type === 'image') {
+    const moved = rtoPendingDragSnapshot.anchor.distanceTo(RTO_ANCHOR) > 0.005;
+    const resized = rtoPendingDragSnapshot.size !== rtoImageSize;
+    if (moved || resized) {
+      rtoHistoryStack.push(rtoPendingDragSnapshot);
+    }
+  }
+  rtoPendingDragSnapshot = null;
+  rtoDragMode = null;
+  rtoResizeStart = null;
+  syncOrbitEnabled();
+});
+
+function updateRtoGarmentOverlay() {
+  if (phoneFrame.dataset.version !== 'rto' || !rtoGarmentOverlay) return;
+  const w = wrap.clientWidth || 393;
+  const h = wrap.clientHeight || 600;
+  if (!w || !h) return;
+
+  const camDir = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
+  const facing = camDir.dot(frontNormal);
+  const visibility = smoothstep(0.08, 0.42, facing);
+  rtoGarmentOverlay.style.opacity = visibility.toFixed(3);
+  if (visibility <= 0.01) return;
+
+  const p = projectToViewport(RTO_ANCHOR, w, h);
+  rtoGarmentOverlay.style.left = `${p.x.toFixed(1)}px`;
+  rtoGarmentOverlay.style.top = `${(p.y + wrap.offsetTop).toFixed(1)}px`;
+
+  // Project every independent RTO text patch in 3D space
+  if (rtoTextsLayer) {
+    rtoTextsLayer.style.opacity = visibility.toFixed(3);
+  }
+  rtoTexts.forEach((tObj) => {
+    if (!tObj.el) return;
+    if (!tObj.visible) {
+      tObj.el.style.display = 'none';
+      return;
+    }
+    const pt = projectToViewport(tObj.anchor, w, h);
+    tObj.el.style.display = 'block';
+    tObj.el.style.left = `${pt.x.toFixed(1)}px`;
+    tObj.el.style.top = `${(pt.y + wrap.offsetTop).toFixed(1)}px`;
+    tObj.el.style.fontSize = `${tObj.fontSize}px`;
+    tObj.el.style.color = tObj.color;
+  });
+}
+
+function setAppVersion(version) {
+  const next = version === 'rto' ? 'rto' : 'design';
+  phoneFrame.dataset.version = next;
+  versionSegButtons.forEach((btn) => {
+    const active = btn.dataset.versionOption === next;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+
+  setRtoSheetOpen(false);
+  setRtoDirty(false);
+  setViewSheetOpen(false);
+  setFocusOpen(false);
+  setToolsOpen(false);
+  setModeDetailsOpen(false);
+
+  if (next === 'rto') {
+    if (navTitleSection) navTitleSection.textContent = 'Ready To Order';
+    if (navTitleItem) navTitleItem.textContent = 'Short Sleeve Shirt';
+    // Default RTO straight into Annotation Mode (as agreed in #6)
+    setAppMode('annotate');
+  } else {
+    if (navTitleSection) navTitleSection.textContent = 'Design';
+    if (navTitleItem) navTitleItem.textContent = 'Pleated Dress';
+    fabricMaterial.color.set(rtoDefaultShirtColor);
+  }
+}
+
+versionSegButtons.forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setAppVersion(btn.dataset.versionOption);
+  });
+});
+
+rtoDockTabs.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setRtoSheetOpen(true, btn.dataset.rtoTab);
+  });
+});
+
+rtoSheetTabs.forEach((tab) => {
+  tab.addEventListener('click', () => setRtoSheetTab(tab.dataset.rtoSheetTab));
+});
+
+btnRtoSheetClose?.addEventListener('click', () => setRtoSheetOpen(false));
+
+let rtoLastAdded = null; // { type: 'image' | 'text', id, isNew?: boolean }
+let rtoHistoryStack = []; // Step-by-step Undo stack of previous drop states
+let rtoPendingDragSnapshot = null;
+let rtoEditOriginSnapshot = null; // Original state before entering edit mode (for Cancel)
+
+function syncRtoEditingClasses() {
+  rtoImageWrap?.classList.toggle(
+    'is-editing',
+    Boolean(rtoLastAdded && rtoLastAdded.type === 'image')
+  );
+  rtoTexts.forEach((tObj) => {
+    tObj.el?.classList.toggle(
+      'is-editing',
+      Boolean(rtoLastAdded && rtoLastAdded.type === 'text' && rtoLastAdded.id === tObj.id)
+    );
+  });
+}
+
+function setRtoDirty(dirty, payload = null) {
+  const isDirty = Boolean(dirty) && phoneFrame.dataset.version === 'rto';
+  phoneFrame.dataset.rtoDirty = String(isDirty);
+  rtoLastAdded = isDirty ? payload : null;
+  if (!isDirty) {
+    rtoHistoryStack = [];
+    rtoPendingDragSnapshot = null;
+    rtoEditOriginSnapshot = null;
+  }
+  syncRtoEditingClasses();
+}
+
+function enterRtoEditItem(type, id) {
+  if (phoneFrame.dataset.version !== 'rto' || phoneFrame.dataset.mode !== 'annotate') return;
+  if (rtoLastAdded && rtoLastAdded.type === type && rtoLastAdded.id === id) return;
+  setRtoSheetOpen(false);
+  rtoHistoryStack = [];
+  if (type === 'image') {
+    rtoEditOriginSnapshot = {
+      type: 'image',
+      anchor: RTO_ANCHOR.clone(),
+      size: rtoImageSize,
+    };
+    setRtoDirty(true, { type: 'image', id, isNew: false });
+  } else if (type === 'text') {
+    const tObj = rtoTexts.find((x) => x.id === id);
+    if (!tObj) return;
+    rtoEditOriginSnapshot = {
+      type: 'text',
+      id,
+      anchor: tObj.anchor.clone(),
+      fontSize: tObj.fontSize,
+    };
+    setRtoDirty(true, { type: 'text', id, isNew: false });
+  }
+}
+
+rtoImageInput?.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const newImg = { id: rtoNextId++, url: String(reader.result), visible: true };
+    rtoImages.push(newImg);
+    syncRtoImagePatch();
+    renderRtoThumbs();
+    // Auto-close sheet & enter focused Undo/Save state right after adding image
+    setRtoSheetOpen(false);
+    setRtoDirty(true, { type: 'image', id: newImg.id, isNew: true });
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+
+function renderRtoTextsList() {
+  if (!rtoTextsList) return;
+  rtoTextsList.innerHTML = '';
+
+  rtoTexts.forEach((tObj) => {
+    const row = document.createElement('div');
+    row.className = `rto-text-list-item${tObj.visible ? '' : ' is-hidden'}`;
+    row.innerHTML = `
+      <div class="rto-text-item-left">
+        <span class="rto-text-item-dot" style="background:${tObj.color};"></span>
+        <span class="rto-item-label"></span>
+      </div>
+      <div class="rto-text-item-actions">
+        <button class="rto-mini-btn rto-text-eye" type="button" aria-label="${tObj.visible ? 'Hide text' : 'Show text'}">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+            <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z" stroke="#031530" stroke-width="2.2"/>
+            <circle cx="12" cy="12" r="3" stroke="#031530" stroke-width="2.2"/>
+            ${tObj.visible ? '' : '<line x1="4" y1="20" x2="20" y2="4" stroke="#031530" stroke-width="2.2" stroke-linecap="round"/>'}
+          </svg>
+        </button>
+        <button class="rto-mini-btn rto-text-del" type="button" aria-label="Delete text">
+          <svg width="9" height="9" viewBox="0 0 12 12" fill="none">
+            <path d="M2 2L10 10M10 2L2 10" stroke="#031530" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    `;
+    const labelEl = row.querySelector('.rto-item-label');
+    if (labelEl) labelEl.textContent = tObj.text;
+
+    row.querySelector('.rto-text-eye')?.addEventListener('click', () => {
+      tObj.visible = !tObj.visible;
+      renderRtoTextsList();
+      updateRtoGarmentOverlay();
+    });
+
+    row.querySelector('.rto-text-del')?.addEventListener('click', () => {
+      const idx = rtoTexts.findIndex((x) => x.id === tObj.id);
+      if (idx !== -1) rtoTexts.splice(idx, 1);
+      tObj.el?.remove();
+      renderRtoTextsList();
+    });
+
+    rtoTextsList.appendChild(row);
+  });
+}
+
+function addRtoText(rawText) {
+  const text = (rawText || '').trim();
+  if (!text) return;
+
+  // Stagger vertical offset slightly so multiple added texts never stack invisibly
+  const staggerIdx = rtoTexts.length;
+  const anchor = new THREE.Vector3(
+    0.0 + (staggerIdx % 2 === 0 ? 0 : 0.12),
+    0.66 - (staggerIdx * 0.24) % 1.1,
+    0.42
+  );
+
+  const el = document.createElement('div');
+  el.className = 'rto-text-node';
+  const textSpan = document.createElement('span');
+  textSpan.textContent = text;
+  const resizeHandle = document.createElement('span');
+  resizeHandle.className = 'rto-text-resize';
+  resizeHandle.setAttribute('aria-label', 'Resize text');
+  el.append(textSpan, resizeHandle);
+  rtoTextsLayer?.appendChild(el);
+
+  const tObj = {
+    id: rtoNextTextId++,
+    text,
+    color: rtoActiveTextColor,
+    fontSize: 16,
+    visible: true,
+    anchor,
+    el,
+  };
+
+  el.addEventListener('pointerdown', (e) => {
+    if (phoneFrame.dataset.version !== 'rto' || phoneFrame.dataset.mode !== 'annotate') return;
+    if (e.target === resizeHandle) return;
+    e.stopPropagation();
+    e.preventDefault();
+    enterRtoEditItem('text', tObj.id);
+    rtoPendingDragSnapshot = {
+      type: 'text',
+      id: tObj.id,
+      anchor: tObj.anchor.clone(),
+      fontSize: tObj.fontSize,
+    };
+    rtoActiveTextObj = tObj;
+    rtoTextDragMode = 'move';
+    controls.enabled = false;
+  });
+
+  resizeHandle.addEventListener('pointerdown', (e) => {
+    if (phoneFrame.dataset.version !== 'rto' || phoneFrame.dataset.mode !== 'annotate') return;
+    e.stopPropagation();
+    e.preventDefault();
+    enterRtoEditItem('text', tObj.id);
+    rtoPendingDragSnapshot = {
+      type: 'text',
+      id: tObj.id,
+      anchor: tObj.anchor.clone(),
+      fontSize: tObj.fontSize,
+    };
+    rtoActiveTextObj = tObj;
+    rtoTextDragMode = 'resize';
+    rtoTextResizeStart = {
+      x: e.clientX,
+      y: e.clientY,
+      fontSize: tObj.fontSize,
+    };
+    controls.enabled = false;
+  });
+
+  rtoTexts.push(tObj);
+  renderRtoTextsList();
+  updateRtoGarmentOverlay();
+  // Auto-close sheet & enter focused Undo/Save state right after adding text
+  setRtoSheetOpen(false);
+  setRtoDirty(true, { type: 'text', id: tObj.id, isNew: true });
+}
+
+window.addEventListener('pointermove', (e) => {
+  if (!rtoTextDragMode || !rtoActiveTextObj) return;
+  if (rtoTextDragMode === 'move') {
+    const pt = getLocalPointFromEvent(e);
+    rtoActiveTextObj.anchor.copy(pt);
+    updateRtoGarmentOverlay();
+    return;
+  }
+  if (rtoTextDragMode === 'resize' && rtoTextResizeStart) {
+    const delta = Math.max(e.clientX - rtoTextResizeStart.x, e.clientY - rtoTextResizeStart.y);
+    rtoActiveTextObj.fontSize = Math.max(10, Math.min(44, Math.round(rtoTextResizeStart.fontSize + delta * 0.35)));
+    updateRtoGarmentOverlay();
+  }
+});
+
+window.addEventListener('pointerup', () => {
+  if (!rtoTextDragMode) return;
+  if (rtoPendingDragSnapshot && rtoPendingDragSnapshot.type === 'text' && rtoActiveTextObj) {
+    const moved = rtoPendingDragSnapshot.anchor.distanceTo(rtoActiveTextObj.anchor) > 0.005;
+    const resized = rtoPendingDragSnapshot.fontSize !== rtoActiveTextObj.fontSize;
+    if (moved || resized) {
+      rtoHistoryStack.push(rtoPendingDragSnapshot);
+    }
+  }
+  rtoPendingDragSnapshot = null;
+  rtoTextDragMode = null;
+  rtoActiveTextObj = null;
+  rtoTextResizeStart = null;
+  syncOrbitEnabled();
+});
+
+btnRtoAddText?.addEventListener('click', () => {
+  if (!rtoTextInput) return;
+  addRtoText(rtoTextInput.value);
+  rtoTextInput.value = '';
+  rtoTextInput.focus();
+});
+
+rtoTextInput?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    addRtoText(rtoTextInput.value);
+    rtoTextInput.value = '';
+  }
+});
+
+rtoTextSwatches.forEach((sw) => {
+  sw.addEventListener('click', () => {
+    rtoTextSwatches.forEach((s) => s.classList.toggle('is-active', s === sw));
+    rtoActiveTextColor = sw.dataset.textColor || '#031530';
+  });
+});
+
+rtoGarmentSwatches.forEach((sw) => {
+  sw.addEventListener('click', () => {
+    rtoGarmentSwatches.forEach((s) => s.classList.toggle('is-active', s === sw));
+    fabricMaterial.color.set(sw.dataset.garmentColor || rtoDefaultShirtColor);
+  });
+});
+
+btnRtoDelete?.addEventListener('click', () => {
+  if (!rtoLastAdded) return;
+  if (rtoLastAdded.type === 'text') {
+    const idx = rtoTexts.findIndex((x) => x.id === rtoLastAdded.id);
+    if (idx !== -1) {
+      rtoTexts[idx].el?.remove();
+      rtoTexts.splice(idx, 1);
+    }
+    renderRtoTextsList();
+  } else if (rtoLastAdded.type === 'image') {
+    const idx = rtoImages.findIndex((i) => i.id === rtoLastAdded.id);
+    if (idx !== -1) rtoImages.splice(idx, 1);
+    syncRtoImagePatch();
+    renderRtoThumbs();
+  }
+  setRtoDirty(false);
+});
+
+btnRtoUndo?.addEventListener('click', () => {
+  // 1. Step back through drag/resize history one drop at a time
+  if (rtoHistoryStack.length > 0) {
+    const prev = rtoHistoryStack.pop();
+    if (prev.type === 'image') {
+      RTO_ANCHOR.copy(prev.anchor);
+      rtoImageSize = prev.size;
+      syncRtoImagePatch();
+      updateRtoGarmentOverlay();
+    } else if (prev.type === 'text') {
+      const tObj = rtoTexts.find((x) => x.id === prev.id);
+      if (tObj) {
+        tObj.anchor.copy(prev.anchor);
+        tObj.fontSize = prev.fontSize;
+        updateRtoGarmentOverlay();
+      }
+    }
+    return;
+  }
+
+  // 2. When history stack is empty: remove newly added item or simply exit edit mode
+  if (rtoLastAdded) {
+    if (rtoLastAdded.isNew) {
+      if (rtoLastAdded.type === 'text') {
+        const idx = rtoTexts.findIndex((x) => x.id === rtoLastAdded.id);
+        if (idx !== -1) {
+          rtoTexts[idx].el?.remove();
+          rtoTexts.splice(idx, 1);
+        }
+        renderRtoTextsList();
+      } else if (rtoLastAdded.type === 'image') {
+        const idx = rtoImages.findIndex((i) => i.id === rtoLastAdded.id);
+        if (idx !== -1) rtoImages.splice(idx, 1);
+        syncRtoImagePatch();
+        renderRtoThumbs();
+      }
+    }
+    setRtoDirty(false);
+    return;
+  }
+});
+
+btnRtoCancel?.addEventListener('click', () => {
+  if (!rtoLastAdded) return;
+  if (rtoLastAdded.isNew) {
+    // Discard newly added item
+    if (rtoLastAdded.type === 'text') {
+      const idx = rtoTexts.findIndex((x) => x.id === rtoLastAdded.id);
+      if (idx !== -1) {
+        rtoTexts[idx].el?.remove();
+        rtoTexts.splice(idx, 1);
+      }
+      renderRtoTextsList();
+    } else if (rtoLastAdded.type === 'image') {
+      const idx = rtoImages.findIndex((i) => i.id === rtoLastAdded.id);
+      if (idx !== -1) rtoImages.splice(idx, 1);
+      syncRtoImagePatch();
+      renderRtoThumbs();
+    }
+  } else if (rtoEditOriginSnapshot) {
+    // Restore original saved position & size before this edit session
+    if (rtoEditOriginSnapshot.type === 'image') {
+      RTO_ANCHOR.copy(rtoEditOriginSnapshot.anchor);
+      rtoImageSize = rtoEditOriginSnapshot.size;
+      syncRtoImagePatch();
+      updateRtoGarmentOverlay();
+    } else if (rtoEditOriginSnapshot.type === 'text') {
+      const tObj = rtoTexts.find((x) => x.id === rtoEditOriginSnapshot.id);
+      if (tObj) {
+        tObj.anchor.copy(rtoEditOriginSnapshot.anchor);
+        tObj.fontSize = rtoEditOriginSnapshot.fontSize;
+        updateRtoGarmentOverlay();
+      }
+    }
+  }
+  setRtoDirty(false);
+});
+
+btnRtoSave?.addEventListener('click', () => {
+  setRtoDirty(false);
+});
+
+// ---------------------------------------------------------------------------
+// 6d. Left Slide-Over Version History Drawer (#btnMenu) + Shareable URL Query
+// ---------------------------------------------------------------------------
+const btnMenu = document.getElementById('btnMenu');
+const versionDrawer = document.getElementById('versionDrawer');
+const versionDrawerBackdrop = document.getElementById('versionDrawerBackdrop');
+const btnVersionDrawerClose = document.getElementById('btnVersionDrawerClose');
+const versionCards = Array.from(document.querySelectorAll('.version-card[data-version-href]'));
+const btnCopyVersionLink = document.getElementById('btnCopyVersionLink');
+const copyVersionLinkLabel = document.getElementById('copyVersionLinkLabel');
+
+function setVersionDrawerOpen(open) {
+  const isOpen = Boolean(open);
+  if (isOpen) {
+    setMoreSheetOpen(false);
+    setBgSheetOpen(false);
+    setCameraSheetOpen(false);
+    setModeDetailsOpen(false);
+    setRtoSheetOpen(false);
+    setViewSheetOpen(false);
+  }
+  phoneFrame.dataset.versionDrawerOpen = String(isOpen);
+  versionDrawer?.setAttribute('aria-hidden', String(!isOpen));
+  versionDrawerBackdrop?.setAttribute('aria-hidden', String(!isOpen));
+}
+
+btnMenu?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const isOpen = phoneFrame.dataset.versionDrawerOpen === 'true';
+  setVersionDrawerOpen(!isOpen);
+});
+
+btnVersionDrawerClose?.addEventListener('click', () => setVersionDrawerOpen(false));
+versionDrawerBackdrop?.addEventListener('click', () => setVersionDrawerOpen(false));
+
+versionCards.forEach((card) => {
+  card.addEventListener('click', () => {
+    setVersionDrawerOpen(false);
+  });
+});
+
+btnCopyVersionLink?.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    if (copyVersionLinkLabel) copyVersionLinkLabel.textContent = 'Link copied!';
+    setTimeout(() => {
+      if (copyVersionLinkLabel) copyVersionLinkLabel.textContent = 'Copy share link';
+    }, 1500);
+  } catch {
+    if (copyVersionLinkLabel) copyVersionLinkLabel.textContent = 'Copy URL from bar';
+    setTimeout(() => {
+      if (copyVersionLinkLabel) copyVersionLinkLabel.textContent = 'Copy share link';
+    }, 1800);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && phoneFrame.dataset.versionDrawerOpen === 'true') {
+    setVersionDrawerOpen(false);
+  }
+});
+
+// Optional URL shortcut: ?version=rto opens straight into RTO on v2.0
+const initialUrlVersion = new URLSearchParams(window.location.search).get('version');
+if (initialUrlVersion === 'rto') {
+  setAppVersion('rto');
+}
+
+// ---------------------------------------------------------------------------
 // 7. Resize & Render Loop
 // ---------------------------------------------------------------------------
 function resizeRenderer() {
@@ -2295,6 +3022,7 @@ function animate(now) {
 
   renderer.render(scene, camera);
   updateAnnotationOverlay();
+  updateRtoGarmentOverlay();
 }
 
 requestAnimationFrame(animate);

@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Loominous — Design • Pleated Dress (3D Prototype)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=11" />
+</head>
+<body>
+  <main class="stage">
+    <!-- Mobile Device Frame (393 x 852 logical px matching 473 x 1024 reference) -->
+    <div class="phone-frame" id="phoneFrame" data-mode="view" role="application" aria-label="Loominous 3D Garment Annotation Prototype">
+      <!-- 1. Top Navy Header (Home App Row + Nav Bar) -->
+      <header class="top-header">
+        <!-- Home App Bar (visible only in View Only / Home mode) -->
+        <div class="app-bar" id="appBar" aria-label="Primary app navigation">
+          <button class="app-icon-btn app-menu-btn" id="btnMenu" type="button" aria-label="Open menu">
+            <svg width="20" height="14" viewBox="0 0 20 14" fill="none">
+              <path d="M1.5 2H18.5M1.5 7H18.5M1.5 12H18.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <div class="app-brand-logo" aria-label="Loominous logo">
+            <svg width="28" height="14" viewBox="0 0 32 16" fill="none">
+              <defs>
+                <linearGradient id="loominousInfinity" x1="0" y1="8" x2="32" y2="8" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#5d6bff"/>
+                  <stop offset="50%" stop-color="#7c63f8"/>
+                  <stop offset="100%" stop-color="#9e5cff"/>
+                </linearGradient>
+              </defs>
+              <path d="M10.4 4C7.42 4 5 5.79 5 8C5 10.21 7.42 12 10.4 12C13.6 12 15.2 9.2 16 8C16.8 6.8 18.4 4 21.6 4C24.58 4 27 5.79 27 8C27 10.21 24.58 12 21.6 12C18.4 12 16.8 9.2 16 8C15.2 6.8 13.6 4 10.4 4Z" stroke="url(#loominousInfinity)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <div class="app-bar-actions">
+            <button class="app-circle-btn" id="btnSearch" type="button" aria-label="Search">
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+                <circle cx="8" cy="8" r="5.5" stroke="#FFFFFF" stroke-width="1.45"/>
+                <path d="M12.2 12.2L15.8 15.8" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button class="app-circle-btn" id="btnNotifications" type="button" aria-label="Notifications">
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+                <path d="M9 2.6C6.46 2.6 4.4 4.66 4.4 7.2V10.1L3 12.2H15L13.6 10.1V7.2C13.6 4.66 11.54 2.6 9 2.6Z" stroke="#FFFFFF" stroke-width="1.35" stroke-linejoin="round"/>
+                <path d="M7.2 13.2C7.42 14.12 8.15 14.8 9 14.8C9.85 14.8 10.58 14.12 10.8 13.2" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigation Bar -->
+        <div class="nav-bar">
+          <button class="nav-back-btn" id="btnBack" type="button" aria-label="Go back">
+            <svg width="10" height="16" viewBox="0 0 10 16" fill="none">
+              <path d="M8.2 1.6L1.8 8L8.2 14.4" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="nav-title">
+            <span class="nav-title-section">Design</span>
+            <span class="nav-dot" aria-hidden="true"></span>
+            <span class="nav-title-item">Pleated Dress</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. Mode Sub-bar (full row clickable except right action button) -->
+      <section class="mode-bar-wrap" id="modeBarWrap" data-details-open="false">
+        <div class="mode-bar" id="modeBar" role="button" tabindex="0" aria-expanded="false" aria-controls="modeDetails" aria-label="View and annotation details">
+          <div class="mode-bar-left">
+            <span class="mode-label" id="modeLabel">View Only</span>
+            <span class="mode-dot" aria-hidden="true"></span>
+            <span class="mode-dimension" id="modeDimension">
+              <span id="modeDimensionText">3D</span>
+              <svg class="mode-chevron" width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden="true">
+                <path d="M1.2 1.3L5.5 5.6L9.8 1.3" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </div>
+
+          <button class="mode-action-pill btn-annotate-pill" id="btnAnnotate" type="button">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M11.6 2.2L13.8 4.4L5.6 12.6L2.4 13.6L3.4 10.4L11.6 2.2Z" stroke="#031530" stroke-width="1.45" stroke-linejoin="round"/>
+              <path d="M9.9 3.9L12.1 6.1" stroke="#031530" stroke-width="1.35" stroke-linecap="round"/>
+            </svg>
+            <span>Annotate</span>
+          </button>
+
+          <button class="mode-action-pill back-to-view-pill" id="btnBackToView" type="button">
+            <span>Back to View</span>
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+              <path d="M1.6 1.6L8.4 8.4M8.4 1.6L1.6 8.4" stroke="#031530" stroke-width="1.45" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Expandable Details Drawer (overlays viewport cleanly with zero bg resize) -->
+        <div class="mode-details" id="modeDetails" aria-hidden="true">
+          <div class="mode-details-inner">
+            <div class="mode-details-divider" aria-hidden="true"></div>
+            <div class="mode-details-row">
+              <span class="mode-details-label">Change View</span>
+              <div class="dimension-segmented" role="tablist" aria-label="Change view mode">
+                <div class="dimension-seg-indicator" id="dimensionIndicator" aria-hidden="true"></div>
+                <button class="dimension-seg-btn" data-dim="2D" role="tab" aria-selected="false" type="button">2D Image</button>
+                <button class="dimension-seg-btn is-active" data-dim="3D" role="tab" aria-selected="true" type="button">3D Model</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 3D Clothes Viewport -->
+      <section class="viewport-3d" id="viewport3d" aria-label="Interactive 3D clothes viewer">
+        <!-- Studio Architectural Arch Backdrop (matches reference lighting & depth) -->
+        <div class="studio-backdrop" aria-hidden="true">
+          <svg class="studio-arch-svg" viewBox="0 0 393 600" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="bgBase" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9cb0c0" />
+                <stop offset="48%" stop-color="#8da7bc" />
+                <stop offset="100%" stop-color="#87a4bc" />
+              </linearGradient>
+              <radialGradient id="outerArchGrad" cx="50%" cy="46%" r="62%">
+                <stop offset="0%" stop-color="#b6cad8" />
+                <stop offset="68%" stop-color="#8ea6b9" />
+                <stop offset="100%" stop-color="#6d869a" />
+              </radialGradient>
+              <linearGradient id="archRim1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c6d7e3" stop-opacity="0.85" />
+                <stop offset="55%" stop-color="#a2b7c7" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#88a2b7" stop-opacity="0.25" />
+              </linearGradient>
+              <linearGradient id="archShadow1" x1="0.5" y1="0" x2="0.5" y2="1">
+                <stop offset="0%" stop-color="#5d788e" stop-opacity="0.65" />
+                <stop offset="50%" stop-color="#7c98ae" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#89a6bd" stop-opacity="0" />
+              </linearGradient>
+              <radialGradient id="innerDomeGrad" cx="50%" cy="38%" r="58%">
+                <stop offset="0%" stop-color="#c9d7e3" />
+                <stop offset="52%" stop-color="#9eb7ca" />
+                <stop offset="100%" stop-color="#85a2b9" />
+              </radialGradient>
+              <linearGradient id="plinthLeft" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#b4c4d1" />
+                <stop offset="70%" stop-color="#9cb0c0" />
+                <stop offset="100%" stop-color="#788ea1" />
+              </linearGradient>
+              <linearGradient id="plinthRight" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#738a9e" />
+                <stop offset="30%" stop-color="#9db1c2" />
+                <stop offset="100%" stop-color="#b2c3d0" />
+              </linearGradient>
+              <filter id="softBlur" x="-15%" y="-15%" width="130%" height="130%">
+                <feGaussianBlur stdDeviation="5" />
+              </filter>
+            </defs>
+
+            <!-- Base wall -->
+            <rect width="393" height="600" fill="url(#bgBase)" />
+
+            <!-- Outer wide arch shadow & highlight -->
+            <path d="M -55 600 L -55 215 A 252 252 0 0 1 448 215 L 448 600 Z" fill="url(#archRim1)" />
+            <path d="M -30 600 L -30 228 A 226 226 0 0 1 423 228 L 423 600 Z" fill="url(#archShadow1)" filter="url(#softBlur)" />
+            <path d="M -22 600 L -22 232 A 218 218 0 0 1 415 232 L 415 600 Z" fill="url(#outerArchGrad)" />
+
+            <!-- Second concentric recessed arch -->
+            <path d="M 6 600 L 6 266 A 190 190 0 0 1 387 266 L 387 600 Z" fill="#6b869c" opacity="0.58" filter="url(#softBlur)" />
+            <path d="M 14 600 L 14 274 A 182 182 0 0 1 379 274 L 379 600 Z" fill="url(#innerDomeGrad)" />
+
+            <!-- Innermost luminous arch highlight -->
+            <path d="M 14 274 A 182 182 0 0 1 379 274" fill="none" stroke="rgba(225,236,245,0.45)" stroke-width="2.5" />
+
+            <!-- Subtle bottom corner architectural plinths -->
+            <g opacity="0.88">
+              <rect x="0" y="530" width="22" height="70" fill="url(#plinthLeft)" />
+              <line x1="22" y1="530" x2="22" y2="600" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+              <rect x="371" y="530" width="22" height="70" fill="url(#plinthRight)" />
+              <line x1="371" y1="530" x2="371" y2="600" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Interactive 3D WebGL Canvas Container -->
+        <div class="canvas-3d-wrap" id="canvas3dWrap">
+          <canvas id="garmentCanvas" aria-label="3D rotatable and zoomable garment model"></canvas>
+        </div>
+
+        <!-- 3D-Projected Measurement Annotations (A: Bust, B: Waist, C: Hip) -->
+        <svg class="annotation-overlay" id="annotationOverlay" viewBox="0 0 393 600" preserveAspectRatio="none" aria-hidden="true">
+          <!-- A: Bust -->
+          <g class="anno-group" data-measure="A">
+            <line id="annoLineLeftA" x1="104" y1="220" x2="184" y2="220" stroke="#031530" stroke-width="1.8" stroke-linecap="round" />
+            <line id="annoLineRightA" x1="204" y1="220" x2="287" y2="220" stroke="#031530" stroke-width="1.8" stroke-linecap="round" />
+            <rect class="anno-handle" id="annoHandleLeftA" x="101.5" y="217.5" width="5" height="5" fill="#FFFFFF" stroke="#031530" stroke-width="1.2" />
+            <rect class="anno-handle" id="annoHandleRightA" x="284.5" y="217.5" width="5" height="5" fill="#FFFFFF" stroke="#031530" stroke-width="1.2" />
+          </g>
+          <!-- B: Waist -->
+          <g class="anno-group" data-measure="B">
+            <line id="annoLineLeftB" x1="130" y1="330" x2="184" y2="330" stroke="#031530" stroke-width="1.8" stroke-linecap="round" />
+            <line id="annoLineRightB" x1="204" y1="330" x2="262" y2="330" stroke="#031530" stroke-width="1.8" stroke-linecap="round" />
+            <rect class="anno-handle" id="annoHandleLeftB" x="127.5" y="327.5" width="5" height="5" fill="#FFFFFF" stroke="#031530" stroke-width="1.2" />
+            <rect class="anno-handle" id="annoHandleRightB" x="259.5" y="327.5" width="5" height="5" fill="#FFFFFF" stroke="#031530" stroke-width="1.2" />
+          </g>
+          <!-- C: Hip -->
+          <g class="anno-group" data-measure="C">
+            <line id="annoLineLeftC" x1="115" y1="400" x2="184" y2="400" stroke="#031530" stroke-width="1.8" stroke-linecap="round" />
+            <line id="annoLineRightC" x1="204" y1="400" x2="275" y2="400" stroke="#031530" stroke-width="1.8" stroke-linecap="round" />
+            <rect class="anno-handle" id="annoHandleLeftC" x="112.5" y="397.5" width="5" height="5" fill="#FFFFFF" stroke="#031530" stroke-width="1.2" />
+            <rect class="anno-handle" id="annoHandleRightC" x="272.5" y="397.5" width="5" height="5" fill="#FFFFFF" stroke="#031530" stroke-width="1.2" />
+          </g>
+          <!-- Dynamic annotations created via Draw-First Line/Circle tools -->
+          <g id="customAnnoSvgLayer"></g>
+          <!-- Live drawing preview (first point + snapping line) -->
+          <g id="drawPreviewLayer" style="display: none;">
+            <line id="drawPreviewLine" x1="0" y1="0" x2="0" y2="0" stroke="#cbb468" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" />
+            <circle id="drawPreviewStart" cx="0" cy="0" r="4.5" fill="#cbb468" stroke="#ffffff" stroke-width="1.5" />
+          </g>
+        </svg>
+        <div id="customAnnoBadgesLayer"></div>
+        <button class="annotation-badge" id="annoBadgeA" data-measure="A" type="button" aria-label="Measurement annotation A (Bust)">A</button>
+        <button class="annotation-badge" id="annoBadgeB" data-measure="B" type="button" aria-label="Measurement annotation B (Waist)">B</button>
+        <button class="annotation-badge" id="annoBadgeC" data-measure="C" type="button" aria-label="Measurement annotation C (Hip)">C</button>
+
+        <!-- Top Segmented View Control: Front | Back | Left | Right -->
+        <div class="view-segmented" role="tablist" aria-label="3D camera angles">
+          <div class="view-seg-indicator" id="segIndicator" aria-hidden="true"></div>
+          <button class="view-seg-btn is-active" data-view="front" role="tab" aria-selected="true" type="button">Front</button>
+          <button class="view-seg-btn" data-view="back" role="tab" aria-selected="false" type="button">Back</button>
+          <button class="view-seg-btn" data-view="left" role="tab" aria-selected="false" type="button">Left</button>
+          <button class="view-seg-btn" data-view="right" role="tab" aria-selected="false" type="button">Right</button>
+        </div>
+
+        <!-- Bottom Floating Controls inside 3D Viewport -->
+        <div class="floating-controls" aria-label="3D viewport tools">
+          <!-- Tools Pill -->
+          <button class="glass-pill pill-tools" id="btnTools" type="button" aria-expanded="false" aria-controls="toolsDrawer">
+            <span>Tools</span>
+            <svg class="tools-chevron" width="11" height="7" viewBox="0 0 11 7" fill="none">
+              <path d="M1.2 1.3L5.5 5.6L9.8 1.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <!-- Dynamic Hint Chip (replaces Light & Right pills while Tools drawer is open) -->
+          <div class="glass-pill tool-hint-chip" id="toolHintChip" role="status" aria-live="polite" aria-hidden="true">
+            <span class="tool-hint-dot" aria-hidden="true"></span>
+            <span id="toolHintText">Tap A, B, or C to edit</span>
+          </div>
+
+          <!-- Draft Line Confirm / Cancel buttons (shown after 2nd click before Assign sheet) -->
+          <div class="draw-confirm-actions" id="drawConfirmActions" aria-hidden="true">
+            <button class="focus-circle-btn focus-cancel-btn" id="btnDrawCancel" type="button" aria-label="Discard draft line">
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2 2L10 10M10 2L2 10" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button class="focus-circle-btn focus-confirm-btn" id="btnDrawConfirm" type="button" aria-label="Confirm line and assign measurement">
+              <svg width="14" height="11" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+                <path d="M1.8 6.2L5.8 10.2L14.2 1.8" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Light 1 + Sliders Pill -->
+          <div class="glass-pill pill-group pill-light">
+            <button class="pill-segment" id="btnLightPreset" type="button">
+              <span>Light 1</span>
+              <svg width="11" height="7" viewBox="0 0 11 7" fill="none">
+                <path d="M1.2 1.3L5.5 5.6L9.8 1.3" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <span class="pill-divider" aria-hidden="true"></span>
+            <button class="pill-icon-btn" id="btnLightSliders" type="button" aria-label="Lighting adjustments">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                <line x1="3.5" y1="2" x2="3.5" y2="14" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round"/>
+                <line x1="8" y1="2" x2="8" y2="14" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round"/>
+                <line x1="12.5" y1="2" x2="12.5" y2="14" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round"/>
+                <line x1="1.8" y1="5.2" x2="5.2" y2="5.2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="6.3" y1="10.4" x2="9.7" y2="10.4" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="10.8" y1="6.5" x2="14.2" y2="6.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Camera | Layout | More Pill -->
+          <div class="glass-pill pill-group pill-actions">
+            <button class="pill-icon-btn" id="btnCamera" type="button" aria-label="Capture snapshot">
+              <svg width="17" height="15" viewBox="0 0 18 16" fill="none">
+                <path d="M2.5 4.5H4.8L6.1 2.5H11.9L13.2 4.5H15.5C16.33 4.5 17 5.17 17 6V13C17 13.83 16.33 14.5 15.5 14.5H2.5C1.67 14.5 1 13.83 1 13V6C1 5.17 1.67 4.5 2.5 4.5Z" stroke="#FFFFFF" stroke-width="1.35" stroke-linejoin="round"/>
+                <circle cx="9" cy="9.4" r="2.7" stroke="#FFFFFF" stroke-width="1.35"/>
+              </svg>
+            </button>
+            <span class="pill-divider" aria-hidden="true"></span>
+            <button class="pill-icon-btn" id="btnLayout" type="button" aria-label="Toggle layout view">
+              <svg width="16" height="15" viewBox="0 0 16 15" fill="none">
+                <rect x="1.2" y="1.5" width="13.6" height="12" rx="2" stroke="#FFFFFF" stroke-width="1.35"/>
+                <line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#FFFFFF" stroke-width="1.25"/>
+                <line x1="6.5" y1="5.5" x2="6.5" y2="13.5" stroke="#FFFFFF" stroke-width="1.25"/>
+              </svg>
+            </button>
+            <span class="pill-divider" aria-hidden="true"></span>
+            <button class="pill-icon-btn pill-more-btn" id="btnMore" type="button" aria-label="More options">
+              <svg width="4" height="14" viewBox="0 0 4 14" fill="none">
+                <circle cx="2" cy="2" r="1.25" fill="#FFFFFF"/>
+                <circle cx="2" cy="7" r="1.25" fill="#FFFFFF"/>
+                <circle cx="2" cy="12" r="1.25" fill="#FFFFFF"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <!-- Object Focus Floating Controls (shown when annotation A is clicked) -->
+        <div class="focus-controls" id="focusControls" aria-label="Selected annotation controls" aria-hidden="true">
+          <button class="focus-circle-btn focus-cancel-btn" id="btnFocusCancel" type="button" aria-label="Cancel annotation edit">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M2 2L10 10M10 2L2 10" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <div class="glass-pill focus-size-pill" role="group" aria-label="Stroke size">
+            <button class="pill-icon-btn focus-step-btn" id="btnSizeDown" type="button" aria-label="Decrease size">
+              <svg width="11" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M6 1.8V10.2M6 10.2L2.4 6.6M6 10.2L9.6 6.6" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <span class="pill-divider" aria-hidden="true"></span>
+            <span class="focus-size-readout">
+              <span class="focus-size-label">Size</span>
+              <span class="focus-size-value" id="focusSizeValue">0.75</span>
+            </span>
+            <span class="pill-divider" aria-hidden="true"></span>
+            <button class="pill-icon-btn focus-step-btn" id="btnSizeUp" type="button" aria-label="Increase size">
+              <svg width="11" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M6 10.2V1.8M6 1.8L2.4 5.4M6 1.8L9.6 5.4" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <button class="glass-pill focus-color-pill" id="btnFocusColor" type="button" aria-label="Annotation color #CBB468">
+            <span class="focus-color-swatch" aria-hidden="true"></span>
+            <span>#CBB468</span>
+          </button>
+
+          <button class="focus-circle-btn focus-confirm-btn" id="btnFocusConfirm" type="button" aria-label="Confirm annotation edit">
+            <svg width="14" height="11" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+              <path d="M1.8 6.2L5.8 10.2L14.2 1.8" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3b. Annotation Tools Drawer (slides up above bottom nav when Tools is active) -->
+      <div class="tools-drawer" id="toolsDrawer" role="toolbar" aria-label="Annotation tools" aria-hidden="true">
+        <button class="tool-item is-active" data-tool="select" type="button" aria-pressed="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5.5 4.2L19.2 10.6L12.6 12.9L10.3 19.5L5.5 4.2Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+          <span>Select</span>
+        </button>
+
+        <button class="tool-item" data-tool="line" type="button" aria-pressed="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <line x1="6" y1="12" x2="18" y2="12" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+          <span>Line</span>
+        </button>
+
+        <button class="tool-item" data-tool="circle" type="button" aria-pressed="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="7.5" stroke="#FFFFFF" stroke-width="1.6"/>
+          </svg>
+          <span>Circle</span>
+        </button>
+
+        <button class="tool-item" data-tool="delete" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4.5 7H19.5" stroke="#FFFFFF" stroke-width="1.55" stroke-linecap="round"/>
+            <path d="M9.2 7V5.2C9.2 4.65 9.65 4.2 10.2 4.2H13.8C14.35 4.2 14.8 4.65 14.8 5.2V7" stroke="#FFFFFF" stroke-width="1.55" stroke-linejoin="round"/>
+            <path d="M6.8 7L7.6 18.4C7.66 19.2 8.33 19.8 9.13 19.8H14.87C15.67 19.8 16.34 19.2 16.4 18.4L17.2 7" stroke="#FFFFFF" stroke-width="1.55" stroke-linejoin="round"/>
+            <line x1="10.2" y1="10.6" x2="10.4" y2="16.2" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round"/>
+            <line x1="13.8" y1="10.6" x2="13.6" y2="16.2" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round"/>
+          </svg>
+          <span>Delete</span>
+        </button>
+
+        <button class="tool-item" data-tool="undo" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9.2 6.8L5.2 10.8L9.2 14.8" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5.6 10.8H14.6C17.03 10.8 19 12.77 19 15.2C19 17.63 17.03 19.6 14.6 19.6H11.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>Undo</span>
+        </button>
+      </div>
+
+      <!-- 4. Bottom Tab Navigation Bar -->
+      <nav class="bottom-nav" aria-label="Garment editor categories">
+        <div class="bottom-nav-items">
+          <button class="bottom-tab" data-tab="measurements" type="button">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M16.8 3.6L20.4 7.2L8.4 19.2L4.8 15.6L16.8 3.6Z" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M5.4 6.6L3.6 8.4L15.6 20.4L19.2 16.8L17.4 15" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13.5 6.9L15 8.4M10.5 9.9L12 11.4M7.5 12.9L9 14.4" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <span>Measureme...</span>
+          </button>
+
+          <button class="bottom-tab" data-tab="accessories" type="button">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8.6" stroke="#FFFFFF" stroke-width="1.5"/>
+              <path d="M12 7.4L13.35 10.15L16.4 10.58L14.2 12.72L14.72 15.75L12 14.32L9.28 15.75L9.8 12.72L7.6 10.58L10.65 10.15L12 7.4Z" stroke="#FFFFFF" stroke-width="1.35" stroke-linejoin="round"/>
+            </svg>
+            <span>Accessories</span>
+          </button>
+
+          <button class="bottom-tab" data-tab="design" type="button">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8.6" stroke="#FFFFFF" stroke-width="1.5"/>
+              <path d="M12 3.4C14.2 5.4 14.5 8.6 12 11.2M20.6 12C18.6 14.2 15.4 14.5 12.8 12M12 20.6C9.8 18.6 9.5 15.4 12 12.8M3.4 12C5.4 9.8 8.6 9.5 11.2 12" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round"/>
+              <path d="M18.1 5.9C17.8 8.8 15.8 10.8 12.6 11.6M18.1 18.1C15.2 17.8 13.2 15.8 12.4 12.6M5.9 18.1C6.2 15.2 8.2 13.2 11.4 12.4M5.9 5.9C8.8 6.2 10.8 8.2 11.6 11.4" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round"/>
+            </svg>
+            <span>Design</span>
+          </button>
+
+          <button class="bottom-tab" data-tab="color" type="button">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3.5C7.3 3.5 3.5 7.1 3.5 11.6C3.5 16.1 7.2 19.7 11.8 19.7H13.1C14.3 19.7 15.2 18.8 15.2 17.6C15.2 17.05 15 16.55 14.65 16.15C14.3 15.75 14.1 15.25 14.1 14.7C14.1 13.55 15.05 12.6 16.2 12.6H17.5C19.2 12.6 20.5 11.25 20.5 9.55C20.5 6.1 16.7 3.5 12 3.5Z" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+              <circle cx="8" cy="10.2" r="1.15" fill="#FFFFFF"/>
+              <circle cx="10.8" cy="7.5" r="1.15" fill="#FFFFFF"/>
+              <circle cx="14.7" cy="7.9" r="1.15" fill="#FFFFFF"/>
+              <circle cx="16.9" cy="10.2" r="1.15" fill="#FFFFFF"/>
+            </svg>
+            <span>Color</span>
+          </button>
+        </div>
+
+        <!-- iOS Home Indicator -->
+        <div class="home-indicator" aria-hidden="true"></div>
+      </nav>
+
+      <!-- 4b. Object Focus Measurement Details Panel (shown when A badge is clicked) -->
+      <aside class="focus-panel" id="focusPanel" aria-label="Measurement details" aria-hidden="true">
+        <div class="focus-panel-topbar">
+          <button class="focus-panel-icon" id="btnFocusInfo" type="button" aria-label="Measurement info">
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="7.2" stroke="#FFFFFF" stroke-width="1.35"/>
+              <circle cx="9" cy="5.6" r="0.9" fill="#FFFFFF"/>
+              <path d="M9 8.2V12.6" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <span class="focus-panel-handle" aria-hidden="true"></span>
+          <div class="focus-panel-right-icons">
+            <button class="focus-panel-icon" id="btnFocusExpand" type="button" aria-label="Expand details">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9.8 2.2H13.8V6.2M6.2 13.8H2.2V9.8M13.6 2.4L9.2 6.8M2.4 13.6L6.8 9.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="focus-panel-icon" id="btnFocusClose" type="button" aria-label="Close measurement details">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2 2L10 10M10 2L2 10" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="focus-tabs" role="tablist" aria-label="Object focus detail tabs">
+          <button class="focus-tab is-active" data-focus-tab="measurements" role="tab" aria-selected="true" type="button">Measurements</button>
+          <button class="focus-tab" data-focus-tab="accessories" role="tab" aria-selected="false" type="button">Accessories</button>
+          <button class="focus-tab" data-focus-tab="design" role="tab" aria-selected="false" type="button">Design Details</button>
+          <button class="focus-tab" data-focus-tab="colour" role="tab" aria-selected="false" type="button">Colour</button>
+        </div>
+
+        <div class="focus-table-wrap">
+          <div class="focus-table-header">
+            <span class="col-label">Measurement (cm)</span>
+            <span class="col-size">4XS</span>
+            <span class="col-size">3XS</span>
+            <span class="col-size">2XS</span>
+            <span class="col-size">XS</span>
+            <span class="col-size">S</span>
+          </div>
+
+          <div class="focus-table-row is-highlighted" data-row="A" role="button" tabindex="0">
+            <div class="col-label row-name">
+              <span class="row-badge">A</span>
+              <span>Bust</span>
+            </div>
+            <span class="col-size">11</span>
+            <span class="col-size">22</span>
+            <span class="col-size">33</span>
+            <span class="col-size">44</span>
+            <span class="col-size">55</span>
+          </div>
+
+          <div class="focus-table-row" data-row="B" role="button" tabindex="0">
+            <div class="col-label row-name">
+              <span class="row-badge">B</span>
+              <span>Waist</span>
+            </div>
+            <span class="col-size">62</span>
+            <span class="col-size">66</span>
+            <span class="col-size">70</span>
+            <span class="col-size">74</span>
+            <span class="col-size">78</span>
+          </div>
+
+          <div class="focus-table-row" data-row="C" role="button" tabindex="0">
+            <div class="col-label row-name">
+              <span class="row-badge">C</span>
+              <span>Hip</span>
+            </div>
+            <span class="col-size">86</span>
+            <span class="col-size">90</span>
+            <span class="col-size">94</span>
+            <span class="col-size">98</span>
+            <span class="col-size">102</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 4c. Object Focus Dummy Colour Picker Sheet (opened by #CBB468 pill) -->
+      <aside class="color-picker-sheet" id="colorPickerSheet" role="dialog" aria-label="Annotation colour picker" aria-hidden="true">
+        <div class="focus-panel-topbar">
+          <button class="focus-panel-icon" type="button" aria-label="Colour info">
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="7.2" stroke="#FFFFFF" stroke-width="1.35"/>
+              <circle cx="9" cy="5.6" r="0.9" fill="#FFFFFF"/>
+              <path d="M9 8.2V12.6" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <span class="focus-panel-handle" aria-hidden="true"></span>
+          <div class="focus-panel-right-icons">
+            <button class="focus-panel-icon" type="button" aria-label="Expand colour picker">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9.8 2.2H13.8V6.2M6.2 13.8H2.2V9.8M13.6 2.4L9.2 6.8M2.4 13.6L6.8 9.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="focus-panel-icon" id="btnColorPickerClose" type="button" aria-label="Close colour picker">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2 2L10 10M10 2L2 10" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="cp-frame">
+          <!-- Dummy Saturation/Value Box -->
+          <div class="cp-canvas" aria-hidden="true">
+            <span class="cp-cursor"></span>
+          </div>
+
+          <!-- Dummy Hue Rainbow Slider -->
+          <div class="cp-hue-bar" aria-hidden="true">
+            <span class="cp-hue-thumb"></span>
+          </div>
+
+          <!-- Dummy Hex & RGB Readouts -->
+          <div class="cp-fields">
+            <div class="cp-field cp-field-hex">
+              <span class="cp-field-label">Hex</span>
+              <div class="cp-field-box">#FFFFFF</div>
+            </div>
+            <div class="cp-field">
+              <span class="cp-field-label">R</span>
+              <div class="cp-field-box">255</div>
+            </div>
+            <div class="cp-field">
+              <span class="cp-field-label">G</span>
+              <div class="cp-field-box">255</div>
+            </div>
+            <div class="cp-field">
+              <span class="cp-field-label">B</span>
+              <div class="cp-field-box">255</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 4d. Draw-First Auto-Link Bottom Sheet (appears after placing Line or Circle) -->
+      <div class="sheet-backdrop" id="assignSheetBackdrop" aria-hidden="true"></div>
+      <aside class="bottom-sheet" id="assignSheet" role="dialog" aria-modal="true" aria-label="Link new measurement" aria-hidden="true">
+        <button class="sheet-handle-btn" id="assignSheetHandle" type="button" aria-label="Discard draft measurement">
+          <span class="sheet-handle" aria-hidden="true"></span>
+        </button>
+
+        <div class="sheet-header assign-header">
+          <span class="row-badge assign-badge" id="assignBadgeLetter">D</span>
+          <h2 class="sheet-title" id="assignTitle">Assign Measurement</h2>
+        </div>
+
+        <div class="sheet-divider" aria-hidden="true"></div>
+
+        <div class="sheet-body assign-body">
+          <label class="assign-field">
+            <span class="assign-label">Measurement name</span>
+            <input class="assign-input" id="assignNameInput" type="text" placeholder="e.g. Shoulder Width" autocomplete="off" />
+          </label>
+
+          <div class="assign-grid-wrap">
+            <span class="assign-label">Link to existing part</span>
+            <div class="assign-part-chips" id="assignLetterGrid" role="radiogroup" aria-label="Existing measurement parts"></div>
+          </div>
+
+          <div class="assign-actions">
+            <button class="assign-btn assign-btn-discard" id="btnAssignDiscard" type="button">Discard</button>
+            <button class="assign-btn assign-btn-save" id="btnAssignSave" type="button">Save Measurement</button>
+          </div>
+        </div>
+
+        <div class="sheet-home-indicator" aria-hidden="true"></div>
+      </aside>
+
+      <!-- 5. More Actions Bottom Sheet (triggered by three-dots button) -->
+      <div class="sheet-backdrop" id="moreSheetBackdrop" aria-hidden="true"></div>
+      <aside class="bottom-sheet" id="moreSheet" role="dialog" aria-modal="true" aria-label="More options" aria-hidden="true">
+        <button class="sheet-handle-btn" id="moreSheetHandle" type="button" aria-label="Close options">
+          <span class="sheet-handle" aria-hidden="true"></span>
+        </button>
+
+        <div class="sheet-body">
+          <div class="sheet-group">
+            <button class="sheet-item" data-action="edit-media" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="#031530" stroke-width="1.6"/>
+                <circle cx="9" cy="9.5" r="1.6" stroke="#031530" stroke-width="1.5"/>
+                <path d="M4.5 16.8L9.2 12.2L12.8 15.6L15.6 12.9L19.5 16.8" stroke="#031530" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Edit Image and 3D</span>
+            </button>
+
+            <button class="sheet-item" data-action="edit-colours" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="4.5" y="4.5" width="5.5" height="15" rx="1.5" stroke="#031530" stroke-width="1.55"/>
+                <path d="M10 10.5L14.8 5.7C15.4 5.1 16.3 5.1 16.9 5.7L18.4 7.2C19 7.8 19 8.7 18.4 9.3L10 17.7" stroke="#031530" stroke-width="1.55" stroke-linejoin="round"/>
+                <path d="M11.6 16.2L18.5 13.3C19.2 13 20 13.5 20 14.3V17.5C20 18.6 19.1 19.5 18 19.5H7.2" stroke="#031530" stroke-width="1.55" stroke-linejoin="round"/>
+              </svg>
+              <span>Edit Colour Groups</span>
+            </button>
+          </div>
+
+          <div class="sheet-divider" aria-hidden="true"></div>
+
+          <div class="sheet-group">
+            <button class="sheet-item" data-action="edit-measurements" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3.8" y="4.5" width="16.4" height="15" rx="2.2" stroke="#031530" stroke-width="1.6"/>
+                <line x1="3.8" y1="10" x2="20.2" y2="10" stroke="#031530" stroke-width="1.5"/>
+                <line x1="9.6" y1="4.5" x2="9.6" y2="19.5" stroke="#031530" stroke-width="1.5"/>
+              </svg>
+              <span>Edit Measurement Table</span>
+            </button>
+
+            <button class="sheet-item" data-action="reset-layout" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4.8 12A7.2 7.2 0 1 0 7.2 6.6L4.5 9" stroke="#031530" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4.5 4.8V9H8.7" stroke="#031530" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Reset Layout</span>
+            </button>
+          </div>
+
+          <div class="sheet-divider" aria-hidden="true"></div>
+
+          <div class="sheet-group">
+            <button class="sheet-item" data-action="edit-accessories" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3.6L19.2 7.8V16.2L12 20.4L4.8 16.2V7.8L12 3.6Z" stroke="#031530" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M4.8 7.8L12 12L19.2 7.8M12 12V20.4" stroke="#031530" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+              <span>Edit Accessories</span>
+            </button>
+
+            <button class="sheet-item" data-action="edit-design" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3.5C7.3 3.5 3.5 7.1 3.5 11.6C3.5 16.1 7.2 19.7 11.8 19.7H13.1C14.3 19.7 15.2 18.8 15.2 17.6C15.2 17.05 15 16.55 14.65 16.15C14.3 15.75 14.1 15.25 14.1 14.7C14.1 13.55 15.05 12.6 16.2 12.6H17.5C19.2 12.6 20.5 11.25 20.5 9.55C20.5 6.1 16.7 3.5 12 3.5Z" stroke="#031530" stroke-width="1.55" stroke-linejoin="round"/>
+                <circle cx="8" cy="10.2" r="1.15" fill="#031530"/>
+                <circle cx="10.8" cy="7.5" r="1.15" fill="#031530"/>
+                <circle cx="14.7" cy="7.9" r="1.15" fill="#031530"/>
+                <circle cx="16.9" cy="10.2" r="1.15" fill="#031530"/>
+              </svg>
+              <span>Edit Design Details</span>
+            </button>
+
+            <button class="sheet-item" data-action="comments" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4.2 6.2C4.2 5.1 5.1 4.2 6.2 4.2H17.8C18.9 4.2 19.8 5.1 19.8 6.2V14.4C19.8 15.5 18.9 16.4 17.8 16.4H9.2L5.2 19.8C4.8 20.1 4.2 19.8 4.2 19.3V6.2Z" stroke="#031530" stroke-width="1.55" stroke-linejoin="round"/>
+              </svg>
+              <span>Page Comments &amp; Tasks</span>
+            </button>
+          </div>
+
+          <div class="sheet-divider" aria-hidden="true"></div>
+
+          <div class="sheet-group sheet-group-footer">
+            <button class="sheet-item sheet-item-refresh" data-action="refresh" type="button">
+              <span>Refresh</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M19.5 10A7.5 7.5 0 0 0 6.5 6.8L4.5 9" stroke="#031530" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4.5 5.2V9H8.3" stroke="#031530" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4.5 14A7.5 7.5 0 0 0 17.5 17.2L19.5 15" stroke="#031530" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M19.5 18.8V15H15.7" stroke="#031530" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-home-indicator" aria-hidden="true"></div>
+      </aside>
+
+      <!-- 6. Background Styles Bottom Sheet (triggered by Light 1 button) -->
+      <div class="sheet-backdrop" id="bgSheetBackdrop" aria-hidden="true"></div>
+      <aside class="bottom-sheet" id="bgSheet" role="dialog" aria-modal="true" aria-label="Background Styles" aria-hidden="true">
+        <button class="sheet-handle-btn" id="bgSheetHandle" type="button" aria-label="Close background styles">
+          <span class="sheet-handle" aria-hidden="true"></span>
+        </button>
+
+        <div class="sheet-header">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3.6L19.2 7.8V16.2L12 20.4L4.8 16.2V7.8L12 3.6Z" stroke="#031530" stroke-width="1.65" stroke-linejoin="round"/>
+            <path d="M4.8 7.8L12 12L19.2 7.8M12 12V20.4" stroke="#031530" stroke-width="1.55" stroke-linejoin="round"/>
+          </svg>
+          <h2 class="sheet-title">Background Styles</h2>
+        </div>
+
+        <div class="sheet-divider" aria-hidden="true"></div>
+
+        <div class="sheet-body sheet-body-styles" role="listbox" aria-label="Available background styles">
+          <button class="sheet-item sheet-style-item is-selected" data-bg="bleu-drape" role="option" aria-selected="true" type="button">
+            <span>Bleu Drape</span>
+            <svg class="style-check" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+              <path d="M1.5 6.2L5.8 10.5L14.5 1.5" stroke="#031530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="sheet-item sheet-style-item" data-bg="brown-drapes" role="option" aria-selected="false" type="button">
+            <span>Brown Drapes</span>
+            <svg class="style-check" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+              <path d="M1.5 6.2L5.8 10.5L14.5 1.5" stroke="#031530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="sheet-item sheet-style-item" data-bg="warm" role="option" aria-selected="false" type="button">
+            <span>Warm</span>
+            <svg class="style-check" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+              <path d="M1.5 6.2L5.8 10.5L14.5 1.5" stroke="#031530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="sheet-item sheet-style-item" data-bg="white" role="option" aria-selected="false" type="button">
+            <span>White</span>
+            <svg class="style-check" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+              <path d="M1.5 6.2L5.8 10.5L14.5 1.5" stroke="#031530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="sheet-item sheet-style-item" data-bg="cool" role="option" aria-selected="false" type="button">
+            <span>Cool</span>
+            <svg class="style-check" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+              <path d="M1.5 6.2L5.8 10.5L14.5 1.5" stroke="#031530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="sheet-item sheet-style-item" data-bg="beige" role="option" aria-selected="false" type="button">
+            <span>Beige</span>
+            <svg class="style-check" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+              <path d="M1.5 6.2L5.8 10.5L14.5 1.5" stroke="#031530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="sheet-item sheet-style-item" data-bg="3d-floral" role="option" aria-selected="false" type="button">
+            <span>3D Floral</span>
+            <svg class="style-check" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+              <path d="M1.5 6.2L5.8 10.5L14.5 1.5" stroke="#031530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="sheet-item sheet-style-item" data-bg="cherry-room" role="option" aria-selected="false" type="button">
+            <span>Cherry Room</span>
+            <svg class="style-check" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+              <path d="M1.5 6.2L5.8 10.5L14.5 1.5" stroke="#031530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="sheet-home-indicator" aria-hidden="true"></div>
+      </aside>
+
+      <!-- 6b. Camera / Export Bottom Sheet (triggered by camera button) -->
+      <div class="sheet-backdrop" id="cameraSheetBackdrop" aria-hidden="true"></div>
+      <aside class="bottom-sheet" id="cameraSheet" role="dialog" aria-modal="true" aria-label="Camera and export options" aria-hidden="true">
+        <button class="sheet-handle-btn" id="cameraSheetHandle" type="button" aria-label="Close camera options">
+          <span class="sheet-handle" aria-hidden="true"></span>
+        </button>
+
+        <div class="sheet-body sheet-body-camera">
+          <div class="sheet-group">
+            <button class="sheet-item" data-camera-action="update-design" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7.5H7.2L8.8 5H15.2L16.8 7.5H20C21.1 7.5 22 8.4 22 9.5V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V9.5C2 8.4 2.9 7.5 4 7.5Z" stroke="#031530" stroke-width="1.6" stroke-linejoin="round"/>
+                <circle cx="12" cy="13.5" r="3.4" stroke="#031530" stroke-width="1.6"/>
+              </svg>
+              <span>Update Design Page</span>
+            </button>
+
+            <button class="sheet-item" data-camera-action="export-pdf" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 4.2V14.5M12 14.5L7.6 10.2M12 14.5L16.4 10.2" stroke="#031530" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4.5 16.5V18.2C4.5 19.2 5.3 20 6.3 20H17.7C18.7 20 19.5 19.2 19.5 18.2V16.5" stroke="#031530" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Export to PDF</span>
+            </button>
+
+            <button class="sheet-item" data-camera-action="export-jpg" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 4.2V14.5M12 14.5L7.6 10.2M12 14.5L16.4 10.2" stroke="#031530" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4.5 16.5V18.2C4.5 19.2 5.3 20 6.3 20H17.7C18.7 20 19.5 19.2 19.5 18.2V16.5" stroke="#031530" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Export to JPG/JPEG</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-home-indicator" aria-hidden="true"></div>
+      </aside>
+
+      <!-- 6c. Lighting Settings Bottom Sheet (triggered by sliders icon next to Light 1) -->
+      <div class="sheet-backdrop" id="lightSheetBackdrop" aria-hidden="true"></div>
+      <aside class="bottom-sheet" id="lightSheet" role="dialog" aria-modal="true" aria-label="Lighting Settings" aria-hidden="true">
+        <button class="sheet-handle-btn" id="lightSheetHandle" type="button" aria-label="Close lighting settings">
+          <span class="sheet-handle" aria-hidden="true"></span>
+        </button>
+
+        <div class="sheet-header">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <line x1="3.5" y1="2" x2="3.5" y2="14" stroke="#031530" stroke-width="1.45" stroke-linecap="round"/>
+            <line x1="8" y1="2" x2="8" y2="14" stroke="#031530" stroke-width="1.45" stroke-linecap="round"/>
+            <line x1="12.5" y1="2" x2="12.5" y2="14" stroke="#031530" stroke-width="1.45" stroke-linecap="round"/>
+            <line x1="1.8" y1="5.2" x2="5.2" y2="5.2" stroke="#031530" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="6.3" y1="10.4" x2="9.7" y2="10.4" stroke="#031530" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="10.8" y1="6.5" x2="14.2" y2="6.5" stroke="#031530" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <h2 class="sheet-title">Lighting Settings</h2>
+        </div>
+
+        <div class="sheet-divider" aria-hidden="true"></div>
+
+        <div class="sheet-body light-sheet-body">
+          <label class="light-control">
+            <div class="light-control-head">
+              <span class="light-control-label">Environment</span>
+              <span class="light-control-value" id="valEnv">1.00</span>
+            </div>
+            <input class="light-slider" id="sliderEnv" type="range" min="0" max="3" step="0.05" value="1" style="--pct: 33.3%;" />
+          </label>
+
+          <label class="light-control">
+            <div class="light-control-head">
+              <span class="light-control-label">Key light</span>
+              <span class="light-control-value" id="valKey">0.60</span>
+            </div>
+            <input class="light-slider" id="sliderKey" type="range" min="0" max="3" step="0.05" value="0.6" style="--pct: 20%;" />
+          </label>
+
+          <label class="light-control">
+            <div class="light-control-head">
+              <span class="light-control-label">Direction</span>
+              <span class="light-control-value" id="valDir">-35°</span>
+            </div>
+            <input class="light-slider" id="sliderDir" type="range" min="-180" max="180" step="1" value="-35" style="--pct: 40.3%;" />
+          </label>
+
+          <label class="light-control">
+            <div class="light-control-head">
+              <span class="light-control-label">Height</span>
+              <span class="light-control-value" id="valHeight">40°</span>
+            </div>
+            <input class="light-slider" id="sliderHeight" type="range" min="0" max="85" step="1" value="40" style="--pct: 47.1%;" />
+          </label>
+
+          <button class="light-reset-btn" id="btnLightReset" type="button">Reset to background default</button>
+        </div>
+
+        <div class="sheet-home-indicator" aria-hidden="true"></div>
+      </aside>
+
+      <!-- 7. View Mode Bottom Sheet (opened by bottom navbar tabs) -->
+      <aside class="view-sheet" id="viewSheet" data-active-tab="measurements" role="dialog" aria-label="Garment details" aria-hidden="true">
+        <div class="focus-panel-topbar">
+          <button class="focus-panel-icon" type="button" aria-label="Details info">
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="7.2" stroke="#FFFFFF" stroke-width="1.35"/>
+              <circle cx="9" cy="5.6" r="0.9" fill="#FFFFFF"/>
+              <path d="M9 8.2V12.6" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <span class="focus-panel-handle" aria-hidden="true"></span>
+          <div class="focus-panel-right-icons">
+            <button class="focus-panel-icon" type="button" aria-label="Expand details">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9.8 2.2H13.8V6.2M6.2 13.8H2.2V9.8M13.6 2.4L9.2 6.8M2.4 13.6L6.8 9.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="focus-panel-icon" id="btnViewSheetClose" type="button" aria-label="Close details sheet">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2 2L10 10M10 2L2 10" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="view-sheet-tabs" role="tablist" aria-label="Garment detail categories">
+          <button class="focus-tab view-sheet-tab is-active" data-sheet-tab="measurements" role="tab" aria-selected="true" type="button">Measurement</button>
+          <button class="focus-tab view-sheet-tab" data-sheet-tab="accessories" role="tab" aria-selected="false" type="button">Accessories</button>
+          <button class="focus-tab view-sheet-tab" data-sheet-tab="design" role="tab" aria-selected="false" type="button">Design</button>
+          <button class="focus-tab view-sheet-tab" data-sheet-tab="color" role="tab" aria-selected="false" type="button">Colour</button>
+        </div>
+
+        <div class="view-sheet-content">
+          <!-- Panel 1: Measurement -->
+          <div class="view-sheet-pane is-active" data-pane="measurements" role="tabpanel">
+            <div class="focus-table-wrap view-sheet-table">
+              <div class="focus-table-header">
+                <span class="col-label">Measurement (cm)</span>
+                <span class="col-size">4XS</span>
+                <span class="col-size">3XS</span>
+                <span class="col-size">2XS</span>
+                <span class="col-size">XS</span>
+                <span class="col-size">S</span>
+              </div>
+
+              <div class="focus-table-row view-measure-row" data-measure="A" role="button" tabindex="0">
+                <div class="col-label row-name">
+                  <span class="row-badge">A</span>
+                  <span>Bust</span>
+                </div>
+                <span class="col-size">11</span>
+                <span class="col-size">22</span>
+                <span class="col-size">33</span>
+                <span class="col-size">44</span>
+                <span class="col-size">55</span>
+              </div>
+
+              <div class="focus-table-row view-measure-row" data-measure="B" role="button" tabindex="0">
+                <div class="col-label row-name">
+                  <span class="row-badge">B</span>
+                  <span>Waist</span>
+                </div>
+                <span class="col-size">62</span>
+                <span class="col-size">66</span>
+                <span class="col-size">70</span>
+                <span class="col-size">74</span>
+                <span class="col-size">78</span>
+              </div>
+
+              <div class="focus-table-row view-measure-row" data-measure="C" role="button" tabindex="0">
+                <div class="col-label row-name">
+                  <span class="row-badge">C</span>
+                  <span>Hip</span>
+                </div>
+                <span class="col-size">86</span>
+                <span class="col-size">90</span>
+                <span class="col-size">94</span>
+                <span class="col-size">98</span>
+                <span class="col-size">102</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Accessories -->
+          <div class="view-sheet-pane" data-pane="accessories" role="tabpanel">
+            <div class="sheet-pane-pad">
+              <button class="sheet-cta-green" type="button">
+                <span>Add Accessories</span>
+                <span class="cta-plus" aria-hidden="true">+</span>
+              </button>
+
+              <div class="accessory-list">
+                <div class="accessory-row">
+                  <span class="accessory-badge">A</span>
+                  <div class="accessory-thumb" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+                      <path d="M9.5 4.5L5 7.5L3 12.2L6.8 14L8.2 11.4V23.5H19.8V11.4L21.2 14L25 12.2L23 7.5L18.5 4.5C17.2 6 10.8 6 9.5 4.5Z" fill="#8e2135"/>
+                    </svg>
+                  </div>
+                  <div class="accessory-meta">
+                    <div class="accessory-title">1.1 cm Translucent Button (Blue)</div>
+                    <div class="accessory-sub">Plastic Buttons &bull; Plastic &bull; N/A</div>
+                  </div>
+                </div>
+
+                <div class="accessory-row">
+                  <span class="accessory-badge">B</span>
+                  <div class="accessory-thumb" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+                      <path d="M9.5 4.5L5 7.5L3 12.2L6.8 14L8.2 11.4V23.5H19.8V11.4L21.2 14L25 12.2L23 7.5L18.5 4.5C17.2 6 10.8 6 9.5 4.5Z" fill="#8e2135"/>
+                    </svg>
+                  </div>
+                  <div class="accessory-meta">
+                    <div class="accessory-title">1.1 cm Translucent Button (Blue)</div>
+                    <div class="accessory-sub">Plastic Buttons &bull; Plastic &bull; N/A</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Design -->
+          <div class="view-sheet-pane" data-pane="design" role="tabpanel">
+            <div class="sheet-pane-pad">
+              <button class="sheet-cta-green" type="button">
+                <span>Add Design Detail</span>
+                <span class="cta-plus" aria-hidden="true">+</span>
+              </button>
+              <p class="sheet-empty-state">No data available</p>
+            </div>
+          </div>
+
+          <!-- Panel 4: Colour -->
+          <div class="view-sheet-pane" data-pane="color" role="tabpanel">
+            <div class="sheet-pane-pad sheet-colour-pane">
+              <div class="colour-section-header">
+                <svg width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden="true">
+                  <path d="M1.2 5.6L5.5 1.3L9.8 5.6" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Parts</span>
+              </div>
+
+              <div class="colour-parts-list">
+                <div class="colour-part-row">
+                  <div class="colour-part-left">
+                    <span class="colour-dot"></span>
+                    <span>1</span>
+                  </div>
+                  <span class="colour-hex">#C4261D</span>
+                </div>
+                <div class="colour-part-row">
+                  <div class="colour-part-left">
+                    <span class="colour-dot"></span>
+                    <span>2</span>
+                  </div>
+                  <span class="colour-hex">#C4261D</span>
+                </div>
+                <div class="colour-part-row">
+                  <div class="colour-part-left">
+                    <span class="colour-dot"></span>
+                    <span>3</span>
+                  </div>
+                  <span class="colour-hex">#C4261D</span>
+                </div>
+              </div>
+
+              <div class="colour-base-section">
+                <div class="colour-base-title">Base colours</div>
+                <span class="colour-base-swatch" aria-label="Base colour #CBB468"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Self-contained Versions Drawer (switch back to v2.0 without modifying v1.0 UI/styles/app.js) -->
+      <style>
+        .v1-drawer-backdrop { position: absolute; inset: 0; background: rgba(8,19,34,.36); opacity: 0; pointer-events: none; z-index: 90; transition: opacity .26s ease; }
+        .phone-frame[data-v1-drawer="true"] .v1-drawer-backdrop { opacity: 1; pointer-events: auto; }
+        .v1-drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 288px; max-width: 82%; background: #031530; color: #fff; z-index: 95; padding: 20px 18px 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 10px 0 36px rgba(0,0,0,.38); border-right: 1px solid rgba(255,255,255,.12); transform: translateX(-100%); pointer-events: none; transition: transform .34s cubic-bezier(.22,1,.36,1); }
+        .phone-frame[data-v1-drawer="true"] .v1-drawer { transform: translateX(0); pointer-events: auto; }
+        .v1-drawer-head { display: flex; align-items: center; justify-content: space-between; }
+        .v1-drawer-brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-size: 21px; font-weight: 500; }
+        .v1-drawer-close { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); color: #fff; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .v1-card { display: flex; flex-direction: column; gap: 6px; padding: 13px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #fff; text-decoration: none; font-family: var(--font-sans); transition: background .15s, border-color .15s; }
+        .v1-card:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); }
+        .v1-card.is-current { border-color: #cbb468; background: rgba(203,180,104,.14); }
+        .v1-card-top { display: flex; align-items: center; justify-content: space-between; }
+        .v1-tag { font-size: 12px; font-weight: 700; color: #cbb468; }
+        .v1-badge { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(203,180,104,.22); color: #f3df9b; }
+        .v1-badge.is-latest { background: rgba(33,114,72,.4); color: #a4f0c4; }
+        .v1-title { font-family: var(--font-serif); font-size: 16.5px; }
+        .v1-desc { font-size: 11.5px; line-height: 1.4; color: rgba(255,255,255,.72); }
+      </style>
+      <div class="v1-drawer-backdrop" id="v1DrawerBackdrop"></div>
+      <aside class="v1-drawer" id="v1Drawer" aria-label="Version History">
+        <div class="v1-drawer-head">
+          <div class="v1-drawer-brand">Versions</div>
+          <button class="v1-drawer-close" id="v1DrawerClose" type="button" aria-label="Close">×</button>
+        </div>
+        <a class="v1-card" href="../../index.html">
+          <div class="v1-card-top"><span class="v1-tag">v2.0</span><span class="v1-badge is-latest">Latest</span></div>
+          <div class="v1-title">Latest Update</div>
+          <p class="v1-desc">Right dock, consolidated mode bar, Scene Settings tabs, RTO (Images / Text / Colour) &amp; focused edit bar.</p>
+        </a>
+        <a class="v1-card is-current" href="./index.html">
+          <div class="v1-card-top"><span class="v1-tag">v1.0</span><span class="v1-badge">Current</span></div>
+          <div class="v1-title">Previous Live Version</div>
+          <p class="v1-desc">Exact snapshot of commit e27618c from GitHub.</p>
+        </a>
+      </aside>
+      <script>
+        (function () {
+          var frame = document.getElementById('phoneFrame');
+          var menu = document.getElementById('btnMenu');
+          var close = document.getElementById('v1DrawerClose');
+          var backdrop = document.getElementById('v1DrawerBackdrop');
+          function setOpen(open) { if (frame) frame.dataset.v1Drawer = String(open); }
+          menu && menu.addEventListener('click', function (e) { e.stopPropagation(); setOpen(frame.dataset.v1Drawer !== 'true'); });
+          close && close.addEventListener('click', function () { setOpen(false); });
+          backdrop && backdrop.addEventListener('click', function () { setOpen(false); });
+          document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+        })();
+      </script>
+    </div>
+  </main>
+
+  <!-- Three.js ESM Import Map (pure HTML/CSS/JS, zero build tools) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
