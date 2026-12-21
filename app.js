@@ -1733,6 +1733,12 @@ function setViewSheetTab(tabKey) {
     pane.classList.toggle('is-active', pane.dataset.pane === key);
   });
   if (key === 'measurements') {
+    // Auto-show measurement ruler lines whenever user opens Measurement tab
+    if (phoneFrame.dataset.rtoHideMeasure === 'true') {
+      phoneFrame.dataset.rtoHideMeasure = 'false';
+      btnToggleMeasurements?.setAttribute('aria-pressed', 'true');
+      btnToggleMeasurements?.setAttribute('aria-checked', 'true');
+    }
     // Do NOT auto-select or auto-zoom when opening Measurement from the navbar
     clearMeasurementSelection();
     animateCameraToTarget('front', DEFAULT_DISTANCE, new THREE.Vector3(0, 0.02, 0), 500);
