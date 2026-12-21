@@ -2300,6 +2300,7 @@ const btnRtoUndo = document.getElementById('btnRtoUndo');
 const btnRtoDelete = document.getElementById('btnRtoDelete');
 const btnRtoSave = document.getElementById('btnRtoSave');
 const btnRtoCancel = document.getElementById('btnRtoCancel');
+const btnToggleMeasurements = document.getElementById('btnToggleMeasurements');
 
 const RTO_ANCHOR = new THREE.Vector3(-0.24, 0.42, 0.42);
 const rtoImages = [];
@@ -2523,8 +2524,8 @@ function setAppVersion(version) {
   if (next === 'rto') {
     if (navTitleSection) navTitleSection.textContent = 'Ready To Order';
     if (navTitleItem) navTitleItem.textContent = 'Short Sleeve Shirt';
-    // Default RTO straight into Annotation Mode (as agreed in #6)
-    setAppMode('annotate');
+    // Keep current mode (View Only stays View Only, Annotation stays Annotation)
+    setAppMode(phoneFrame.dataset.mode === 'annotate' ? 'annotate' : 'view');
   } else {
     if (navTitleSection) navTitleSection.textContent = 'Design';
     if (navTitleItem) navTitleItem.textContent = 'Pleated Dress';
@@ -2902,6 +2903,16 @@ btnRtoCancel?.addEventListener('click', () => {
     }
   }
   setRtoDirty(false);
+});
+
+btnToggleMeasurements?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const isHidden = phoneFrame.dataset.rtoHideMeasure === 'true';
+  const nextHidden = !isHidden;
+  phoneFrame.dataset.rtoHideMeasure = String(nextHidden);
+  btnToggleMeasurements.setAttribute('aria-pressed', String(!nextHidden));
+  btnToggleMeasurements.setAttribute('aria-checked', String(!nextHidden));
+  if (!nextHidden) updateAnnotationOverlay();
 });
 
 btnRtoSave?.addEventListener('click', () => {

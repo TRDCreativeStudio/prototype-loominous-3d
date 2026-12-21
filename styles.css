@@ -1764,9 +1764,80 @@ body {
   display: flex;
 }
 
-/* In RTO mode: hide Design tech-pack measurements (A/B/C) & Design Tools button */
-.phone-frame[data-version="rto"] .annotation-overlay,
-.phone-frame[data-version="rto"] .annotation-badge,
+/* RTO + View Only: hide Color on right dock (shows Measu... | Acces... | Design only) */
+.phone-frame[data-version="rto"][data-mode="view"] .dock-design-items .bottom-tab[data-tab="color"] {
+  display: none;
+}
+
+/* RTO + View Only: ruler icon + toggle switch pill for A/B/C measurements */
+.rto-measure-toggle {
+  display: none;
+  padding: 0 9px 0 11px;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: #ffffff;
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+
+.rto-measure-toggle:hover {
+  background: var(--glass-bg-hover);
+}
+
+.rto-measure-toggle:active {
+  transform: scale(0.96);
+}
+
+.rto-switch-track {
+  position: relative;
+  width: 30px;
+  height: 17px;
+  border-radius: 999px;
+  background: #2b6e49;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: inline-flex;
+  align-items: center;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.rto-switch-thumb {
+  position: absolute;
+  left: 2px;
+  width: 11.5px;
+  height: 11.5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transform: translateX(13px);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.phone-frame[data-mode="view"] .rto-measure-toggle {
+  display: inline-flex;
+  margin-right: auto;
+}
+
+.phone-frame[data-mode="view"] .pill-light {
+  margin-right: 0;
+}
+
+.phone-frame[data-mode="view"][data-rto-hide-measure="true"] .rto-switch-track {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.phone-frame[data-mode="view"][data-rto-hide-measure="true"] .rto-switch-thumb {
+  transform: translateX(0);
+}
+
+/* In RTO + Annotation Mode OR when toggled off in View Only (Design or RTO): hide A/B/C lines */
+.phone-frame[data-version="rto"][data-mode="annotate"] .annotation-overlay,
+.phone-frame[data-version="rto"][data-mode="annotate"] .annotation-badge,
+.phone-frame[data-mode="view"][data-rto-hide-measure="true"] .annotation-overlay,
+.phone-frame[data-mode="view"][data-rto-hide-measure="true"] .annotation-badge,
 .phone-frame[data-version="rto"] .pill-tools,
 .phone-frame[data-version="rto"] .tools-drawer {
   display: none !important;
