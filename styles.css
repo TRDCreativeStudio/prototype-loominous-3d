@@ -436,14 +436,36 @@ body {
   transform: scale(0.96);
 }
 
-.back-to-view-pill {
-  height: 26px;
-  font-weight: 500;
-  padding: 0 12px 0 13px;
+.mode-bar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mode-more-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.mode-more-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mode-more-btn:active {
+  transform: scale(0.92);
 }
 
 /* Mode visibility rules */
-.phone-frame[data-mode="view"] .back-to-view-pill,
 .phone-frame[data-mode="view"] .view-segmented,
 .phone-frame[data-mode="view"] .pill-tools {
   display: none;
@@ -511,11 +533,51 @@ body {
   cursor: grabbing;
 }
 
+.phone-frame[data-mode="annotate"] .canvas-3d-wrap,
+.phone-frame[data-mode="annotate"] .canvas-3d-wrap:active {
+  cursor: default;
+}
+
 #garmentCanvas {
   width: 100%;
   height: 100%;
   display: block;
   outline: none;
+}
+
+/* 2D Image View overlay */
+.view-2d-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 64px 20px 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.phone-frame[data-dim="2D"] .view-2d-wrap {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.view-2d-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  display: block;
+}
+
+/* Hide 3D rotation segmented bar in 2D mode */
+.phone-frame[data-dim="2D"] .view-segmented {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* 3D-Projected Measurement Annotation ("A") */
@@ -926,10 +988,6 @@ body {
   width: 36px;
 }
 
-.pill-actions .pill-more-btn {
-  width: 32px;
-}
-
 .pill-divider {
   width: 1px;
   height: 16px;
@@ -944,7 +1002,7 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: 68px;
   height: 68px;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -952,12 +1010,13 @@ body {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid rgba(255, 255, 255, 0.2);
-  z-index: 18;
-  transform: translateY(100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  z-index: 21;
+  transform: translateY(16px);
   opacity: 0;
   pointer-events: none;
   transition:
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.2s ease;
 }
 
@@ -965,6 +1024,10 @@ body {
   transform: translateY(0);
   opacity: 1;
   pointer-events: auto;
+}
+
+.phone-frame[data-mode="annotate"][data-tools-open="true"] .floating-controls {
+  bottom: 146px;
 }
 
 .tool-item {
@@ -1463,35 +1526,38 @@ body {
 }
 
 /* ==========================================================================
-   4. Right Floating Feature Dock (moved from bottom nav)
+   4. Horizontal Bottom Feature Navbar (all modes & variations)
    ========================================================================== */
 .bottom-nav {
   position: absolute;
+  bottom: 0;
+  left: 0;
   right: 0;
-  top: 52%;
-  transform: translateY(-50%);
-  width: 70px;
-  background: rgba(104, 120, 134, 0.72);
+  width: 100%;
+  background: rgba(104, 120, 134, 0.78);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-right: none;
-  border-radius: 16px 0 0 16px;
-  box-shadow: -4px 8px 24px rgba(10, 26, 44, 0.18);
-  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0;
+  box-shadow: 0 -4px 20px rgba(10, 26, 44, 0.14);
+  height: 68px;
+  padding: 6px 8px max(8px, env(safe-area-inset-bottom));
   z-index: 22;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  justify-content: center;
   overflow: hidden;
   transition:
-    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.26s ease;
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease;
 }
 
 .bottom-nav-items {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  width: 100%;
   gap: 2px;
 }
 
@@ -1504,9 +1570,10 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 15px 4px;
-  width: 100%;
+  gap: 4px;
+  padding: 8px 4px;
+  flex: 1;
+  border-radius: 10px;
   cursor: pointer;
   transition: background-color 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
 }
@@ -1515,9 +1582,6 @@ body {
   font-size: 11px;
   font-weight: 500;
   letter-spacing: -0.01em;
-  max-width: 60px;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   color: rgba(255, 255, 255, 0.96);
 }
@@ -1539,9 +1603,16 @@ body {
   display: none;
 }
 
-.phone-frame:has(.mode-bar-wrap[data-details-open="true"]) .bottom-nav {
-  transform: translate(100%, -50%);
+.phone-frame:has(.mode-bar-wrap[data-details-open="true"]) .bottom-nav,
+.phone-frame[data-mode="view"][data-orbiting="true"] .bottom-nav {
+  transform: translateY(100%);
   opacity: 0;
+  pointer-events: none;
+}
+
+.phone-frame[data-mode="view"][data-orbiting="true"] .floating-controls {
+  opacity: 0;
+  transform: translateY(10px);
   pointer-events: none;
 }
 
@@ -1633,12 +1704,66 @@ body {
   margin-top: -6px;
 }
 
-.version-list {
+.drawer-scroll-body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
   overflow-y: auto;
+  min-height: 0;
+  padding-right: 2px;
+}
+
+.drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-section-title {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.52);
+  padding: 0 2px;
+}
+
+.drawer-section-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+
+.variation-list,
+.version-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.variation-card {
+  padding: 11px 13px;
+  gap: 5px;
+}
+
+.variation-card .variation-pill-active {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.variation-card.is-active .variation-pill-active {
+  opacity: 1;
+}
+
+.variation-card.is-rto-card.is-active {
+  border-color: rgba(94, 212, 147, 0.65);
+  background: rgba(33, 114, 72, 0.22);
+}
+
+.variation-card.is-rto-card.is-active .version-tag {
+  color: #a4f0c4;
 }
 
 .version-card {
@@ -1673,6 +1798,46 @@ body {
 .version-card.is-active {
   border-color: #cbb468;
   background: rgba(203, 180, 104, 0.14);
+}
+
+.version-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+}
+
+.version-row:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.version-row:active {
+  transform: scale(0.985);
+}
+
+.version-row.is-active {
+  border-color: #cbb468;
+  background: rgba(203, 180, 104, 0.14);
+}
+
+.version-row-label {
+  flex: 1;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .version-card-top {
@@ -1755,13 +1920,104 @@ body {
   display: none;
 }
 
-/* In RTO + Annotation Mode: swap right dock to Images | Text | Colour */
+/* In RTO + Annotation Mode: move Images | Text | Colour to horizontal bottom navbar */
+.phone-frame[data-version="rto"][data-mode="annotate"] .bottom-nav {
+  top: auto;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  transform: none;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 6px 12px max(10px, env(safe-area-inset-bottom));
+  flex-direction: row;
+  justify-content: center;
+}
+
 .phone-frame[data-version="rto"][data-mode="annotate"] .dock-design-items {
   display: none;
 }
 
 .phone-frame[data-version="rto"][data-mode="annotate"] .dock-rto-items {
   display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  width: 100%;
+  gap: 8px;
+}
+
+.phone-frame[data-version="rto"][data-mode="annotate"] .dock-rto-items .bottom-tab {
+  flex: 1;
+  height: 48px;
+  padding: 4px 8px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Float Light / Camera / Layout pills cleanly above the bottom navbar everywhere */
+.floating-controls {
+  bottom: 76px;
+}
+
+.view-2d-wrap {
+  padding: 20px 16px 84px 16px;
+}
+
+.phone-frame[data-version="rto"][data-mode="annotate"] .floating-controls {
+  bottom: 118px;
+}
+
+/* RTO Annotation Mode announcement bar directly above bottom navbar */
+.rto-announce-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 68px;
+  height: 38px;
+  padding: 0 16px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  background: rgba(104, 120, 134, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.96);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  z-index: 21;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.rto-announce-bar svg {
+  flex-shrink: 0;
+  opacity: 0.94;
+}
+
+.phone-frame[data-version="rto"][data-mode="annotate"] .rto-announce-bar {
+  display: flex;
+}
+
+.phone-frame[data-version="rto"][data-mode="annotate"][data-rto-dirty="true"] .rto-announce-bar,
+.phone-frame[data-version="rto"][data-mode="annotate"][data-rto-sheet-open="true"] .rto-announce-bar,
+.phone-frame[data-version="rto"][data-mode="annotate"]:has(.mode-bar-wrap[data-details-open="true"]) .rto-announce-bar {
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+.phone-frame[data-version="rto"][data-mode="annotate"]:has(.mode-bar-wrap[data-details-open="true"]) .bottom-nav {
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* RTO + View Only: hide Color on right dock (shows Measu... | Acces... | Design only) */
@@ -1815,29 +2071,13 @@ body {
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.phone-frame[data-mode="view"] .rto-measure-toggle {
-  display: inline-flex;
-  margin-right: auto;
-}
-
-.phone-frame[data-mode="view"] .pill-light {
-  margin-right: 0;
-}
-
-.phone-frame[data-mode="view"][data-rto-hide-measure="true"] .rto-switch-track {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.24);
-}
-
-.phone-frame[data-mode="view"][data-rto-hide-measure="true"] .rto-switch-thumb {
-  transform: translateX(0);
-}
-
-/* In RTO + Annotation Mode OR when toggled off in View Only (Design or RTO): hide A/B/C lines */
+/* In View Only: show A/B/C measurement lines ONLY when Measurement sheet is open */
+.phone-frame[data-mode="view"]:not([data-view-sheet-open="true"]) .annotation-overlay,
+.phone-frame[data-mode="view"]:not([data-view-sheet-open="true"]) .annotation-badge,
+.phone-frame[data-mode="view"][data-view-sheet-open="true"][data-view-sheet-tab]:not([data-view-sheet-tab="measurements"]) .annotation-overlay,
+.phone-frame[data-mode="view"][data-view-sheet-open="true"][data-view-sheet-tab]:not([data-view-sheet-tab="measurements"]) .annotation-badge,
 .phone-frame[data-version="rto"][data-mode="annotate"] .annotation-overlay,
 .phone-frame[data-version="rto"][data-mode="annotate"] .annotation-badge,
-.phone-frame[data-mode="view"][data-rto-hide-measure="true"] .annotation-overlay,
-.phone-frame[data-mode="view"][data-rto-hide-measure="true"] .annotation-badge,
 .phone-frame[data-version="rto"] .pill-tools,
 .phone-frame[data-version="rto"] .tools-drawer {
   display: none !important;
@@ -1941,11 +2181,7 @@ body {
 }
 
 .phone-frame[data-version="rto"][data-mode="annotate"] .pill-actions .pill-icon-btn {
-  width: 31px;
-}
-
-.phone-frame[data-version="rto"][data-mode="annotate"] .pill-actions .pill-more-btn {
-  width: 26px;
+  width: 34px;
 }
 
 .phone-frame[data-version="rto"][data-mode="annotate"] .pill-scene-merged {

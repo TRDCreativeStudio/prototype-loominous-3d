@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=29" />
+  <link rel="stylesheet" href="./styles.css?v=44" />
 </head>
 <body>
   <main class="stage">
     <!-- Mobile Device Frame (393 x 852 logical px matching 473 x 1024 reference) -->
-    <div class="phone-frame" id="phoneFrame" data-mode="view" data-version="design" role="application" aria-label="Loominous 3D Garment Annotation Prototype">
+    <div class="phone-frame" id="phoneFrame" data-mode="view" data-version="design" data-dim="3D" role="application" aria-label="Loominous 3D Garment Annotation Prototype">
       <!-- 1. Top Navy Header (Home App Row + Nav Bar) -->
       <header class="top-header">
         <!-- Home App Bar (visible only in View Only / Home mode) -->
@@ -81,34 +81,28 @@
             </span>
           </div>
 
-          <button class="mode-action-pill btn-annotate-pill" id="btnAnnotate" type="button">
-            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M11.6 2.2L13.8 4.4L5.6 12.6L2.4 13.6L3.4 10.4L11.6 2.2Z" stroke="#031530" stroke-width="1.45" stroke-linejoin="round"/>
-              <path d="M9.9 3.9L12.1 6.1" stroke="#031530" stroke-width="1.35" stroke-linecap="round"/>
-            </svg>
-            <span>Annotate</span>
-          </button>
-
-          <button class="mode-action-pill back-to-view-pill" id="btnBackToView" type="button">
-            <span>Back to View</span>
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-              <path d="M1.6 1.6L8.4 8.4M8.4 1.6L1.6 8.4" stroke="#031530" stroke-width="1.45" stroke-linecap="round"/>
-            </svg>
-          </button>
+          <div class="mode-bar-right">
+            <button class="mode-action-pill btn-annotate-pill" id="btnAnnotate" type="button">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M11.6 2.2L13.8 4.4L5.6 12.6L2.4 13.6L3.4 10.4L11.6 2.2Z" stroke="#031530" stroke-width="1.45" stroke-linejoin="round"/>
+                <path d="M9.9 3.9L12.1 6.1" stroke="#031530" stroke-width="1.35" stroke-linecap="round"/>
+              </svg>
+              <span>Annotate</span>
+            </button>
+            <button class="mode-more-btn" id="btnMore" type="button" aria-label="More options" aria-expanded="false">
+              <svg width="4" height="16" viewBox="0 0 4 14" fill="none" aria-hidden="true">
+                <circle cx="2" cy="2" r="1.25" fill="#FFFFFF"/>
+                <circle cx="2" cy="7" r="1.25" fill="#FFFFFF"/>
+                <circle cx="2" cy="12" r="1.25" fill="#FFFFFF"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <!-- Expandable Details Drawer: Version (Design / RTO) + Mode (View Only / Annotate) + Change View (2D / 3D) -->
+        <!-- Expandable Details Drawer: Mode (View Only / Annotate) + Change View (2D / 3D) -->
         <div class="mode-details" id="modeDetails" aria-hidden="true">
           <div class="mode-details-inner">
             <div class="mode-details-divider" aria-hidden="true"></div>
-            <div class="mode-details-row">
-              <span class="mode-details-label">Version</span>
-              <div class="dimension-segmented version-segmented" role="tablist" aria-label="Prototype version">
-                <div class="dimension-seg-indicator version-seg-indicator" id="versionSegIndicator" aria-hidden="true"></div>
-                <button class="dimension-seg-btn version-seg-btn is-active" data-version-option="design" role="tab" aria-selected="true" type="button">Design</button>
-                <button class="dimension-seg-btn version-seg-btn" data-version-option="rto" role="tab" aria-selected="false" type="button">RTO</button>
-              </div>
-            </div>
             <div class="mode-details-row">
               <span class="mode-details-label">Mode</span>
               <div class="dimension-segmented mode-segmented" role="tablist" aria-label="Interaction mode">
@@ -203,6 +197,11 @@
         <!-- Interactive 3D WebGL Canvas Container -->
         <div class="canvas-3d-wrap" id="canvas3dWrap">
           <canvas id="garmentCanvas" aria-label="3D rotatable and zoomable garment model"></canvas>
+        </div>
+
+        <!-- 2D Image View (shown when Change View is set to 2D Image) -->
+        <div class="view-2d-wrap" id="view2dWrap" aria-hidden="true">
+          <img class="view-2d-img" src="./assets/garment-2d-flat.jpg" alt="2D technical flat drawing of collared long-sleeve blouse" draggable="false" />
         </div>
 
         <!-- 3D-Projected Measurement Annotations (A: Bust, B: Waist, C: Hip) -->
@@ -310,18 +309,7 @@
             </svg>
           </button>
 
-          <!-- RTO View Only: Ruler Icon + Show/Hide Measurements Switch -->
-          <button class="glass-pill rto-measure-toggle" id="btnToggleMeasurements" type="button" role="switch" aria-checked="true" aria-pressed="true" aria-label="Show or hide measurements">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M16.5 3.5L20.5 7.5L7.5 20.5L3.5 16.5L16.5 3.5Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
-              <path d="M13.2 6.8L15 8.6M10.2 9.8L12 11.6M7.2 12.8L9 14.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            </svg>
-            <span class="rto-switch-track" aria-hidden="true">
-              <span class="rto-switch-thumb"></span>
-            </span>
-          </button>
-
-          <!-- Camera | Layout | More Pill -->
+          <!-- Camera | Layout Pill -->
           <div class="glass-pill pill-group pill-actions">
             <button class="pill-icon-btn" id="btnCamera" type="button" aria-label="Capture snapshot">
               <svg width="17" height="15" viewBox="0 0 18 16" fill="none">
@@ -335,14 +323,6 @@
                 <rect x="1.2" y="1.5" width="13.6" height="12" rx="2" stroke="#FFFFFF" stroke-width="1.35"/>
                 <line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#FFFFFF" stroke-width="1.25"/>
                 <line x1="6.5" y1="5.5" x2="6.5" y2="13.5" stroke="#FFFFFF" stroke-width="1.25"/>
-              </svg>
-            </button>
-            <span class="pill-divider" aria-hidden="true"></span>
-            <button class="pill-icon-btn pill-more-btn" id="btnMore" type="button" aria-label="More options">
-              <svg width="4" height="14" viewBox="0 0 4 14" fill="none">
-                <circle cx="2" cy="2" r="1.25" fill="#FFFFFF"/>
-                <circle cx="2" cy="7" r="1.25" fill="#FFFFFF"/>
-                <circle cx="2" cy="12" r="1.25" fill="#FFFFFF"/>
               </svg>
             </button>
           </div>
@@ -460,7 +440,17 @@
         </button>
       </div>
 
-      <!-- 4. Right Floating Feature Dock (Design: 4 items | RTO + Annotation Mode: Images, Text, Colour) -->
+      <!-- 3c. RTO Annotation Mode Announcement Bar (sits directly above bottom navbar) -->
+      <div class="rto-announce-bar" id="rtoAnnounceBar" role="status" aria-live="polite">
+        <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="7.2" stroke="#FFFFFF" stroke-width="1.35"/>
+          <circle cx="9" cy="5.6" r="0.9" fill="#FFFFFF"/>
+          <path d="M9 8.2V12.6" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round"/>
+        </svg>
+        <span>Add image, text or change the color</span>
+      </div>
+
+      <!-- 4. Bottom Feature Navbar (Design: 4 items | RTO + Annotation Mode: Images, Text, Colour) -->
       <nav class="bottom-nav" aria-label="Garment editor categories">
         <div class="bottom-nav-items dock-design-items">
           <button class="bottom-tab" data-tab="measurements" type="button">
@@ -469,7 +459,7 @@
               <path d="M5.4 6.6L3.6 8.4L15.6 20.4L19.2 16.8L17.4 15" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
               <path d="M13.5 6.9L15 8.4M10.5 9.9L12 11.4M7.5 12.9L9 14.4" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
             </svg>
-            <span>Measu...</span>
+            <span>Measurement</span>
           </button>
 
           <button class="bottom-tab" data-tab="accessories" type="button">
@@ -477,7 +467,7 @@
               <circle cx="12" cy="12" r="8.6" stroke="#FFFFFF" stroke-width="1.5"/>
               <path d="M12 7.4L13.35 10.15L16.4 10.58L14.2 12.72L14.72 15.75L12 14.32L9.28 15.75L9.8 12.72L7.6 10.58L10.65 10.15L12 7.4Z" stroke="#FFFFFF" stroke-width="1.35" stroke-linejoin="round"/>
             </svg>
-            <span>Acces...</span>
+            <span>Accessories</span>
           </button>
 
           <button class="bottom-tab" data-tab="design" type="button">
@@ -1077,26 +1067,54 @@
           </button>
         </div>
 
-        <p class="version-drawer-sub">Switch prototype version or share a direct link.</p>
+        <p class="version-drawer-sub">Choose a feature variation or switch prototype version.</p>
 
-        <div class="version-list" role="listbox" aria-label="Available prototype versions">
-          <button class="version-card is-active" data-version-href="./" role="option" aria-selected="true" type="button">
-            <div class="version-card-top">
-              <span class="version-tag">v2.0</span>
-              <span class="version-pill-status">Current</span>
-            </div>
-            <div class="version-card-title">Latest Update</div>
-            <p class="version-card-desc">Right dock, consolidated mode bar, Scene Settings tabs, RTO (Images / Text / Colour), focused edit bar &amp; step-by-step Undo.</p>
-          </button>
+        <div class="drawer-scroll-body">
+          <section class="drawer-section" aria-label="Feature variations">
+            <div class="drawer-section-title">Variations</div>
+            <div class="variation-list" role="radiogroup" aria-label="Feature variation">
+              <button class="version-card variation-card is-active" data-version-option="design" role="radio" aria-checked="true" type="button">
+                <div class="version-card-top">
+                  <span class="version-tag">Design</span>
+                  <span class="version-pill-status variation-pill-active">Active</span>
+                </div>
+                <p class="version-card-desc">Full design mode with measurement lines, accessories, design details &amp; colour picker.</p>
+              </button>
 
-          <a class="version-card version-card-link" href="./versions/v1/index.html" role="option" aria-selected="false">
-            <div class="version-card-top">
-              <span class="version-tag">v1.0</span>
-              <span class="version-pill-status is-muted">GitHub Snapshot</span>
+              <button class="version-card variation-card is-rto-card" data-version-option="rto" role="radio" aria-checked="false" type="button">
+                <div class="version-card-top">
+                  <span class="version-tag">RTO</span>
+                  <span class="version-pill-status is-rto variation-pill-active">Active</span>
+                </div>
+                <p class="version-card-desc">Ready To Order mode with image uploads, text overlays &amp; live garment colour.</p>
+              </button>
             </div>
-            <div class="version-card-title">Previous Live Version</div>
-            <p class="version-card-desc">Exact frozen snapshot of commit e27618c (bottom navbar, separate Light &amp; Background sheets, draw-first Line &amp; Circle).</p>
-          </a>
+          </section>
+
+          <div class="drawer-section-divider" aria-hidden="true"></div>
+
+          <section class="drawer-section" aria-label="Version history">
+            <div class="drawer-section-title">Versions</div>
+            <div class="version-list" role="listbox" aria-label="Available prototype versions">
+              <button class="version-row is-active" data-version-href="./" role="option" aria-selected="true" type="button">
+                <span class="version-tag">v2.1</span>
+                <span class="version-row-label">Latest</span>
+                <span class="version-pill-status">Current</span>
+              </button>
+
+              <a class="version-row" href="./versions/v2/index.html" role="option" aria-selected="false">
+                <span class="version-tag">v2.0</span>
+                <span class="version-row-label">Ruler &amp; RTO</span>
+                <span class="version-pill-status is-muted">Snapshot</span>
+              </a>
+
+              <a class="version-row" href="./versions/v1/index.html" role="option" aria-selected="false">
+                <span class="version-tag">v1.0</span>
+                <span class="version-row-label">Original</span>
+                <span class="version-pill-status is-muted">Snapshot</span>
+              </a>
+            </div>
+          </section>
         </div>
 
         <div class="version-drawer-footer">
@@ -1296,6 +1314,6 @@
       }
     }
   </script>
-  <script type="module" src="./app.js?v=31"></script>
+  <script type="module" src="./app.js?v=39"></script>
 </body>
 </html>

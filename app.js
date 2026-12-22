@@ -15,13 +15,13 @@ const phoneFrame = document.getElementById('phoneFrame');
 const viewportEl = document.getElementById('viewport3d');
 const modeLabel = document.getElementById('modeLabel');
 const btnAnnotate = document.getElementById('btnAnnotate');
-const btnBackToView = document.getElementById('btnBackToView');
 const modeBarWrap = document.getElementById('modeBarWrap');
 const modeBar = document.getElementById('modeBar');
 const modeDetails = document.getElementById('modeDetails');
 const modeDimensionText = document.getElementById('modeDimensionText');
 const dimIndicator = document.getElementById('dimensionIndicator');
 const dimButtons = Array.from(document.querySelectorAll('.dimension-seg-btn[data-dim]'));
+const view2dWrap = document.getElementById('view2dWrap');
 const modeSegButtons = Array.from(document.querySelectorAll('.mode-seg-btn[data-mode-option]'));
 const sceneTabs = Array.from(document.querySelectorAll('.scene-tab'));
 const scenePanes = Array.from(document.querySelectorAll('.scene-sheet-pane'));
@@ -1442,8 +1442,20 @@ segButtons.forEach((btn) => {
   });
 });
 
+let orbitHideTimer = null;
 controls.addEventListener('start', () => {
   cameraAnim = null;
+  if (phoneFrame.dataset.mode === 'view') {
+    clearTimeout(orbitHideTimer);
+    phoneFrame.dataset.orbiting = 'true';
+  }
+});
+
+controls.addEventListener('end', () => {
+  clearTimeout(orbitHideTimer);
+  orbitHideTimer = setTimeout(() => {
+    phoneFrame.dataset.orbiting = 'false';
+  }, 220);
 });
 
 wrap.addEventListener('dblclick', () => {
@@ -1494,6 +1506,8 @@ function setModeDetailsOpen(open) {
 
 function setDimension(dim) {
   const is2D = dim === '2D';
+  phoneFrame.dataset.dim = is2D ? '2D' : '3D';
+  view2dWrap?.setAttribute('aria-hidden', String(!is2D));
   if (modeDimensionText) {
     modeDimensionText.textContent = is2D ? '2D' : '3D';
   }
@@ -1505,6 +1519,7 @@ function setDimension(dim) {
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-selected', String(active));
   });
+  syncOrbitEnabled();
 }
 
 modeBar?.addEventListener('click', (e) => {
@@ -1733,12 +1748,6 @@ function setViewSheetTab(tabKey) {
     pane.classList.toggle('is-active', pane.dataset.pane === key);
   });
   if (key === 'measurements') {
-    // Auto-show measurement ruler lines whenever user opens Measurement tab
-    if (phoneFrame.dataset.rtoHideMeasure === 'true') {
-      phoneFrame.dataset.rtoHideMeasure = 'false';
-      btnToggleMeasurements?.setAttribute('aria-pressed', 'true');
-      btnToggleMeasurements?.setAttribute('aria-checked', 'true');
-    }
     // Do NOT auto-select or auto-zoom when opening Measurement from the navbar
     clearMeasurementSelection();
     animateCameraToTarget('front', DEFAULT_DISTANCE, new THREE.Vector3(0, 0.02, 0), 500);
@@ -1812,6 +1821,7 @@ function setAppMode(mode) {
   } else {
     setToolsOpen(false);
   }
+  syncOrbitEnabled();
 }
 
 modeSegButtons.forEach((btn) => {
@@ -1861,12 +1871,11 @@ function setActiveTool(tool) {
 }
 
 function syncOrbitEnabled() {
-  const drawing =
-    phoneFrame.dataset.mode === 'annotate' &&
-    phoneFrame.dataset.toolsOpen === 'true' &&
-    (activeToolName === 'line' || activeToolName === 'circle');
-  controls.enabled = !drawing;
+  const inViewOnly = phoneFrame.dataset.mode === 'view';
+  const in3D = phoneFrame.dataset.dim !== '2D';
+  controls.enabled = inViewOnly && in3D;
 }
+syncOrbitEnabled();
 
 let selectedCustomId = null;
 
@@ -1945,11 +1954,6 @@ syncDeleteButtonState();
 btnAnnotate?.addEventListener('click', (e) => {
   e.stopPropagation();
   setAppMode('annotate');
-});
-
-btnBackToView?.addEventListener('click', (e) => {
-  e.stopPropagation();
-  setAppMode('view');
 });
 
 function setLightSheetOpen(open) {
@@ -2282,7 +2286,7 @@ document.addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------------------
 // 6c. RTO (Ready To Order) Version Controller
 // ---------------------------------------------------------------------------
-const versionSegButtons = Array.from(document.querySelectorAll('.version-seg-btn[data-version-option]'));
+const versionSegButtons = Array.from(document.querySelectorAll('[data-version-option]'));
 const navTitleSection = document.querySelector('.nav-title-section');
 const navTitleItem = document.querySelector('.nav-title-item');
 const rtoDockTabs = Array.from(document.querySelectorAll('.rto-dock-tab'));
@@ -2306,7 +2310,6 @@ const btnRtoUndo = document.getElementById('btnRtoUndo');
 const btnRtoDelete = document.getElementById('btnRtoDelete');
 const btnRtoSave = document.getElementById('btnRtoSave');
 const btnRtoCancel = document.getElementById('btnRtoCancel');
-const btnToggleMeasurements = document.getElementById('btnToggleMeasurements');
 
 const RTO_ANCHOR = new THREE.Vector3(-0.24, 0.42, 0.42);
 const rtoImages = [];
@@ -2517,7 +2520,11 @@ function setAppVersion(version) {
   versionSegButtons.forEach((btn) => {
     const active = btn.dataset.versionOption === next;
     btn.classList.toggle('is-active', active);
-    btn.setAttribute('aria-selected', String(active));
+    if (btn.getAttribute('role') === 'radio') {
+      btn.setAttribute('aria-checked', String(active));
+    } else {
+      btn.setAttribute('aria-selected', String(active));
+    }
   });
 
   setRtoSheetOpen(false);
@@ -2526,12 +2533,13 @@ function setAppVersion(version) {
   setFocusOpen(false);
   setToolsOpen(false);
   setModeDetailsOpen(false);
+  setVersionDrawerOpen(false);
 
   if (next === 'rto') {
     if (navTitleSection) navTitleSection.textContent = 'Ready To Order';
     if (navTitleItem) navTitleItem.textContent = 'Short Sleeve Shirt';
-    // Keep current mode (View Only stays View Only, Annotation stays Annotation)
-    setAppMode(phoneFrame.dataset.mode === 'annotate' ? 'annotate' : 'view');
+    // Open RTO in Annotation Mode by default
+    setAppMode('annotate');
   } else {
     if (navTitleSection) navTitleSection.textContent = 'Design';
     if (navTitleItem) navTitleItem.textContent = 'Pleated Dress';
@@ -2911,16 +2919,6 @@ btnRtoCancel?.addEventListener('click', () => {
   setRtoDirty(false);
 });
 
-btnToggleMeasurements?.addEventListener('click', (e) => {
-  e.stopPropagation();
-  const isHidden = phoneFrame.dataset.rtoHideMeasure === 'true';
-  const nextHidden = !isHidden;
-  phoneFrame.dataset.rtoHideMeasure = String(nextHidden);
-  btnToggleMeasurements.setAttribute('aria-pressed', String(!nextHidden));
-  btnToggleMeasurements.setAttribute('aria-checked', String(!nextHidden));
-  if (!nextHidden) updateAnnotationOverlay();
-});
-
 btnRtoSave?.addEventListener('click', () => {
   setRtoDirty(false);
 });
@@ -2932,7 +2930,7 @@ const btnMenu = document.getElementById('btnMenu');
 const versionDrawer = document.getElementById('versionDrawer');
 const versionDrawerBackdrop = document.getElementById('versionDrawerBackdrop');
 const btnVersionDrawerClose = document.getElementById('btnVersionDrawerClose');
-const versionCards = Array.from(document.querySelectorAll('.version-card[data-version-href]'));
+const versionCards = Array.from(document.querySelectorAll('[data-version-href]'));
 const btnCopyVersionLink = document.getElementById('btnCopyVersionLink');
 const copyVersionLinkLabel = document.getElementById('copyVersionLinkLabel');
 
