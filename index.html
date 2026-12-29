@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=44" />
+  <link rel="stylesheet" href="./styles.css?v=55" />
 </head>
 <body>
   <main class="stage">
@@ -566,21 +566,116 @@
             </div>
           </div>
 
-          <!-- RTO Tab 2: Text (supports multiple movable & resizable texts) -->
+          <!-- RTO Tab 2: Text (matches redesigned Text Editor + Toolbar) -->
           <div class="rto-sheet-pane" data-rto-pane="text" role="tabpanel">
             <div class="rto-pane-pad rto-text-pad">
-              <div class="rto-text-input-row">
-                <input class="rto-text-input" id="rtoTextInput" type="text" placeholder="Type text, e.g. halo" maxlength="24" autocomplete="off" />
-                <button class="rto-add-text-btn" id="btnRtoAddText" type="button">+ Add</button>
+              <button class="sheet-cta-green rto-add-text-cta" id="btnRtoAddText" type="button">
+                <span>Add Text</span>
+                <span class="cta-plus" aria-hidden="true">+</span>
+              </button>
+
+              <div class="rto-texts-list" id="rtoTextsList" aria-label="Text layers"></div>
+
+              <!-- Focused Edit Text single input row (shown only when editing text on shirt) -->
+              <div class="rto-focused-input-row" id="rtoFocusedInputRow">
+                <input class="rto-focused-input" id="rtoFocusedTextInput" type="text" placeholder="Edit Text" aria-label="Edit text" autocomplete="off" />
+                <button class="rto-focused-clear-btn" id="btnRtoFocusedClear" type="button" aria-label="Clear text">
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M2 2L10 10M10 2L2 10" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round"/>
+                  </svg>
+                </button>
               </div>
-              <div class="rto-text-colors" role="group" aria-label="Text colour">
-                <button class="rto-swatch is-active" data-text-color="#031530" style="background:#031530;" type="button" aria-label="Navy text"></button>
-                <button class="rto-swatch" data-text-color="#ffffff" style="background:#ffffff;" type="button" aria-label="White text"></button>
-                <button class="rto-swatch" data-text-color="#a82032" style="background:#a82032;" type="button" aria-label="Crimson text"></button>
-                <button class="rto-swatch" data-text-color="#214e36" style="background:#214e36;" type="button" aria-label="Forest green text"></button>
-                <button class="rto-swatch" data-text-color="#cbb468" style="background:#cbb468;" type="button" aria-label="Gold text"></button>
+
+              <div class="rto-text-toolbar-wrap" id="rtoTextToolbarWrap" data-open="true">
+                <button class="rto-toolbar-toggle" id="btnRtoToolbarToggle" type="button" aria-expanded="true">
+                  <svg class="rto-toolbar-chevron" width="12" height="7" viewBox="0 0 12 7" fill="none" aria-hidden="true">
+                    <path d="M1.5 5.5L6 1.5L10.5 5.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Text Toolbar</span>
+                </button>
+
+                <div class="rto-toolbar-body" id="rtoToolbarBody">
+                  <div class="rto-toolbar-row rto-toolbar-selects">
+                    <label class="rto-select-pill rto-select-font">
+                      <select id="rtoFontFamily" aria-label="Font family">
+                        <option value="'Cormorant Garamond', 'EB Garamond', Georgia, serif" selected>EB Garamond</option>
+                        <option value="'Inter', system-ui, sans-serif">Inter</option>
+                        <option value="Georgia, serif">Georgia</option>
+                        <option value="'Courier New', monospace">Mono</option>
+                      </select>
+                      <svg class="rto-select-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                        <path d="M1 1L5 5L9 1" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </label>
+
+                    <label class="rto-select-pill rto-select-weight">
+                      <select id="rtoFontWeight" aria-label="Font weight">
+                        <option value="400" selected>Regular</option>
+                        <option value="500">Medium</option>
+                        <option value="600">SemiBold</option>
+                        <option value="700">Bold</option>
+                        <option value="italic">Italic</option>
+                      </select>
+                      <svg class="rto-select-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                        <path d="M1 1L5 5L9 1" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </label>
+
+                    <label class="rto-select-pill rto-select-size">
+                      <select id="rtoFontSize" aria-label="Font size">
+                        <option value="12">12</option>
+                        <option value="14" selected>14</option>
+                        <option value="16">16</option>
+                        <option value="18">18</option>
+                        <option value="20">20</option>
+                        <option value="24">24</option>
+                        <option value="28">28</option>
+                        <option value="32">32</option>
+                      </select>
+                      <svg class="rto-select-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                        <path d="M1 1L5 5L9 1" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </label>
+                  </div>
+
+                  <div class="rto-align-segmented" role="group" aria-label="Text alignment">
+                    <button class="rto-align-btn is-active" data-text-align="left" type="button" aria-label="Align left" aria-pressed="true">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+                        <path d="M1 1.5H15M1 4.5H10M1 7.5H15M1 10.5H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                    <button class="rto-align-btn" data-text-align="center" type="button" aria-label="Align center" aria-pressed="false">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+                        <path d="M1 1.5H15M3.5 4.5H12.5M1 7.5H15M3.5 10.5H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                    <button class="rto-align-btn" data-text-align="right" type="button" aria-label="Align right" aria-pressed="false">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+                        <path d="M1 1.5H15M6 4.5H15M1 7.5H15M6 10.5H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                    <button class="rto-align-btn" data-text-align="justify" type="button" aria-label="Justify text" aria-pressed="false">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+                        <path d="M1 1.5H15M1 4.5H15M1 7.5H15M1 10.5H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="rto-fill-row">
+                    <span class="rto-fill-label">Fill</span>
+                    <div class="rto-fill-control">
+                      <label class="rto-fill-swatch-wrap" aria-label="Pick text fill color">
+                        <span class="rto-fill-swatch" id="rtoFillSwatch" style="background:#CBB468;"></span>
+                        <input class="rto-fill-color-input" id="rtoFillColorInput" type="color" value="#cbb468" />
+                      </label>
+                      <span class="rto-fill-hex" id="rtoFillHex">#CBB468</span>
+                      <span class="rto-fill-divider" aria-hidden="true"></span>
+                      <input class="rto-fill-opacity" id="rtoFillOpacity" type="number" min="0" max="100" value="100" aria-label="Fill opacity percent" />
+                      <span class="rto-fill-percent">%</span>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="rto-texts-list" id="rtoTextsList"></div>
             </div>
           </div>
 
@@ -1314,6 +1409,6 @@
       }
     }
   </script>
-  <script type="module" src="./app.js?v=39"></script>
+  <script type="module" src="./app.js?v=46"></script>
 </body>
 </html>

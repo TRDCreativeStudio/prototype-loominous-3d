@@ -2304,6 +2304,18 @@ const rtoImageWrap = document.getElementById('rtoImageWrap');
 const rtoImagePatch = document.getElementById('rtoImagePatch');
 const rtoResizeHandle = document.getElementById('rtoResizeHandle');
 const rtoTextInput = document.getElementById('rtoTextInput');
+const rtoFocusedTextInput = document.getElementById('rtoFocusedTextInput');
+const btnRtoFocusedClear = document.getElementById('btnRtoFocusedClear');
+const rtoTextToolbarWrap = document.getElementById('rtoTextToolbarWrap');
+const btnRtoToolbarToggle = document.getElementById('btnRtoToolbarToggle');
+const rtoFontFamily = document.getElementById('rtoFontFamily');
+const rtoFontWeight = document.getElementById('rtoFontWeight');
+const rtoFontSize = document.getElementById('rtoFontSize');
+const rtoAlignButtons = Array.from(document.querySelectorAll('.rto-align-btn[data-text-align]'));
+const rtoFillSwatch = document.getElementById('rtoFillSwatch');
+const rtoFillColorInput = document.getElementById('rtoFillColorInput');
+const rtoFillHex = document.getElementById('rtoFillHex');
+const rtoFillOpacity = document.getElementById('rtoFillOpacity');
 const rtoTextSwatches = Array.from(document.querySelectorAll('.rto-swatch[data-text-color]'));
 const rtoGarmentSwatches = Array.from(document.querySelectorAll('.rto-garment-swatch[data-garment-color]'));
 const btnRtoUndo = document.getElementById('btnRtoUndo');
@@ -2317,6 +2329,7 @@ const rtoTexts = [];
 let rtoNextId = 1;
 let rtoNextTextId = 1;
 let rtoActiveTextColor = '#031530';
+let rtoSelectedTextId = null;
 let rtoActiveTextObj = null;
 let rtoTextDragMode = null; // 'move' | 'resize' | null
 let rtoTextResizeStart = null;
@@ -2334,6 +2347,26 @@ function setRtoSheetTab(tabKey) {
   rtoSheetPanes.forEach((pane) => {
     pane.classList.toggle('is-active', pane.dataset.rtoPane === key);
   });
+  if (key === 'text') {
+    if (rtoTexts.length === 0) {
+      addRtoText('Edit Text', { keepSheetOpen: true });
+    } else if (!rtoTexts.some((t) => t.id === rtoSelectedTextId)) {
+      selectRtoText(rtoTexts[0].id);
+    } else {
+      syncRtoTextEditorFromSelected();
+      syncRtoTextEditingHighlight();
+    }
+    // Shift camera target slightly down so the upper chest & text box sit clearly above the open Text sheet
+    animateCameraToTarget('front', DEFAULT_DISTANCE, new THREE.Vector3(0, -0.52, 0), 420);
+  }
+}
+
+function syncRtoTextEditingHighlight() {
+  const isFocusedEdit = phoneFrame.dataset.rtoTextEdit === 'true';
+  rtoTexts.forEach((tObj) => {
+    if (!tObj.el) return;
+    tObj.el.classList.toggle('is-editing', isFocusedEdit && tObj.id === rtoSelectedTextId);
+  });
 }
 
 function setRtoSheetOpen(open, tabKey = null) {
@@ -2345,6 +2378,8 @@ function setRtoSheetOpen(open, tabKey = null) {
     setModeDetailsOpen(false);
     setViewSheetOpen(false);
     if (tabKey) setRtoSheetTab(tabKey);
+  } else if (phoneFrame.dataset.rtoSheetOpen === 'true') {
+    animateCameraToTarget('front', DEFAULT_DISTANCE, new THREE.Vector3(0, 0.02, 0), 420);
   }
   phoneFrame.dataset.rtoSheetOpen = String(isOpen);
   rtoSheet?.setAttribute('aria-hidden', String(!isOpen));
@@ -2510,7 +2545,17 @@ function updateRtoGarmentOverlay() {
     tObj.el.style.left = `${pt.x.toFixed(1)}px`;
     tObj.el.style.top = `${(pt.y + wrap.offsetTop).toFixed(1)}px`;
     tObj.el.style.fontSize = `${tObj.fontSize}px`;
+    tObj.el.style.fontFamily = tObj.fontFamily || "'Cormorant Garamond', 'EB Garamond', Georgia, serif";
+    if (tObj.fontWeight === 'italic') {
+      tObj.el.style.fontWeight = '400';
+      tObj.el.style.fontStyle = 'italic';
+    } else {
+      tObj.el.style.fontWeight = tObj.fontWeight || '400';
+      tObj.el.style.fontStyle = 'normal';
+    }
+    tObj.el.style.textAlign = tObj.textAlign || 'left';
     tObj.el.style.color = tObj.color;
+    tObj.el.style.opacity = String((typeof tObj.opacity === 'number' ? tObj.opacity : 100) / 100);
   });
 }
 
@@ -2564,7 +2609,12 @@ rtoSheetTabs.forEach((tab) => {
   tab.addEventListener('click', () => setRtoSheetTab(tab.dataset.rtoSheetTab));
 });
 
-btnRtoSheetClose?.addEventListener('click', () => setRtoSheetOpen(false));
+btnRtoSheetClose?.addEventListener('click', () => {
+  if (phoneFrame.dataset.rtoTextEdit === 'true') {
+    setRtoDirty(false);
+  }
+  setRtoSheetOpen(false);
+});
 
 let rtoLastAdded = null; // { type: 'image' | 'text', id, isNew?: boolean }
 let rtoHistoryStack = []; // Step-by-step Undo stack of previous drop states
@@ -2588,10 +2638,17 @@ function setRtoDirty(dirty, payload = null) {
   const isDirty = Boolean(dirty) && phoneFrame.dataset.version === 'rto';
   phoneFrame.dataset.rtoDirty = String(isDirty);
   rtoLastAdded = isDirty ? payload : null;
+  const isEditingText = isDirty && payload && payload.type === 'text';
+  phoneFrame.dataset.rtoTextEdit = String(Boolean(isEditingText));
+  if (isEditingText) {
+    setRtoSheetTab('text');
+    syncRtoTextEditorFromSelected();
+  }
   if (!isDirty) {
     rtoHistoryStack = [];
     rtoPendingDragSnapshot = null;
     rtoEditOriginSnapshot = null;
+    phoneFrame.dataset.rtoTextEdit = 'false';
   }
   syncRtoEditingClasses();
 }
@@ -2638,62 +2695,146 @@ rtoImageInput?.addEventListener('change', (e) => {
   e.target.value = '';
 });
 
+function getSelectedRtoText() {
+  return rtoTexts.find((t) => t.id === rtoSelectedTextId) || null;
+}
+
+function syncRtoTextEditorFromSelected() {
+  const tObj = getSelectedRtoText();
+  if (!tObj) {
+    if (rtoTextInput) {
+      rtoTextInput.value = '';
+      rtoTextInput.disabled = true;
+    }
+    return;
+  }
+  if (rtoTextInput) {
+    rtoTextInput.disabled = false;
+    rtoTextInput.value = tObj.text;
+  }
+  if (rtoFocusedTextInput) {
+    rtoFocusedTextInput.value = tObj.text;
+  }
+  if (rtoFontFamily) rtoFontFamily.value = tObj.fontFamily;
+  if (rtoFontWeight) rtoFontWeight.value = tObj.fontWeight;
+  if (rtoFontSize) rtoFontSize.value = String(tObj.fontSize);
+  rtoAlignButtons.forEach((btn) => {
+    const active = btn.dataset.textAlign === tObj.textAlign;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  const hex = (tObj.color || '#cbb468').toUpperCase();
+  if (rtoFillSwatch) rtoFillSwatch.style.background = hex;
+  if (rtoFillColorInput) rtoFillColorInput.value = hex.toLowerCase();
+  if (rtoFillHex) rtoFillHex.textContent = hex;
+  if (rtoFillOpacity) rtoFillOpacity.value = String(typeof tObj.opacity === 'number' ? tObj.opacity : 100);
+}
+
+function selectRtoText(id, options = {}) {
+  const { focusInput = false } = options;
+  rtoSelectedTextId = id;
+  renderRtoTextsList();
+  syncRtoTextEditorFromSelected();
+  syncRtoTextEditingHighlight();
+  if (focusInput) {
+    const activeInput = rtoTextsList?.querySelector('.rto-text-list-item.is-selected .rto-item-input');
+    activeInput?.focus();
+    activeInput?.select();
+  }
+}
+
 function renderRtoTextsList() {
   if (!rtoTextsList) return;
   rtoTextsList.innerHTML = '';
 
   rtoTexts.forEach((tObj) => {
+    const isSelected = tObj.id === rtoSelectedTextId;
     const row = document.createElement('div');
-    row.className = `rto-text-list-item${tObj.visible ? '' : ' is-hidden'}`;
+    row.className = `rto-text-list-item${isSelected ? ' is-selected' : ''}${tObj.visible ? '' : ' is-hidden'}`;
     row.innerHTML = `
       <div class="rto-text-item-left">
-        <span class="rto-text-item-dot" style="background:${tObj.color};"></span>
-        <span class="rto-item-label"></span>
+        <svg class="rto-grip-icon" width="12" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true">
+          <circle cx="3.2" cy="2.5" r="1.15" fill="rgba(255,255,255,0.75)"/>
+          <circle cx="8.8" cy="2.5" r="1.15" fill="rgba(255,255,255,0.75)"/>
+          <circle cx="3.2" cy="7" r="1.15" fill="rgba(255,255,255,0.75)"/>
+          <circle cx="8.8" cy="7" r="1.15" fill="rgba(255,255,255,0.75)"/>
+          <circle cx="3.2" cy="11.5" r="1.15" fill="rgba(255,255,255,0.75)"/>
+          <circle cx="8.8" cy="11.5" r="1.15" fill="rgba(255,255,255,0.75)"/>
+        </svg>
+        <input class="rto-item-input" type="text" placeholder="Edit Text" aria-label="Edit text layer" autocomplete="off" />
       </div>
       <div class="rto-text-item-actions">
         <button class="rto-mini-btn rto-text-eye" type="button" aria-label="${tObj.visible ? 'Hide text' : 'Show text'}">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-            <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z" stroke="#031530" stroke-width="2.2"/>
-            <circle cx="12" cy="12" r="3" stroke="#031530" stroke-width="2.2"/>
-            ${tObj.visible ? '' : '<line x1="4" y1="20" x2="20" y2="4" stroke="#031530" stroke-width="2.2" stroke-linecap="round"/>'}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z" stroke="#FFFFFF" stroke-width="1.7"/>
+            <circle cx="12" cy="12" r="3" stroke="#FFFFFF" stroke-width="1.7"/>
+            ${tObj.visible ? '' : '<line x1="4" y1="20" x2="20" y2="4" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>'}
           </svg>
         </button>
         <button class="rto-mini-btn rto-text-del" type="button" aria-label="Delete text">
-          <svg width="9" height="9" viewBox="0 0 12 12" fill="none">
-            <path d="M2 2L10 10M10 2L2 10" stroke="#031530" stroke-width="2" stroke-linecap="round"/>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2 2L10 10M10 2L2 10" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round"/>
           </svg>
         </button>
       </div>
     `;
-    const labelEl = row.querySelector('.rto-item-label');
-    if (labelEl) labelEl.textContent = tObj.text;
+    const inputEl = row.querySelector('.rto-item-input');
+    if (inputEl) {
+      inputEl.value = tObj.text;
+      inputEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectRtoText(tObj.id);
+        enterRtoEditItem('text', tObj.id);
+        setTimeout(() => rtoFocusedTextInput?.focus(), 40);
+      });
+      inputEl.addEventListener('input', () => {
+        tObj.text = inputEl.value;
+        const textSpan = tObj.el?.querySelector('span:first-child');
+        if (textSpan) textSpan.textContent = tObj.text || ' ';
+        updateRtoGarmentOverlay();
+      });
+    }
 
-    row.querySelector('.rto-text-eye')?.addEventListener('click', () => {
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('.rto-mini-btn')) return;
+      selectRtoText(tObj.id);
+      enterRtoEditItem('text', tObj.id);
+      setTimeout(() => rtoFocusedTextInput?.focus(), 40);
+    });
+
+    row.querySelector('.rto-text-eye')?.addEventListener('click', (e) => {
+      e.stopPropagation();
       tObj.visible = !tObj.visible;
       renderRtoTextsList();
       updateRtoGarmentOverlay();
     });
 
-    row.querySelector('.rto-text-del')?.addEventListener('click', () => {
+    row.querySelector('.rto-text-del')?.addEventListener('click', (e) => {
+      e.stopPropagation();
       const idx = rtoTexts.findIndex((x) => x.id === tObj.id);
       if (idx !== -1) rtoTexts.splice(idx, 1);
       tObj.el?.remove();
+      if (rtoSelectedTextId === tObj.id) {
+        rtoSelectedTextId = rtoTexts[0]?.id ?? null;
+      }
       renderRtoTextsList();
+      syncRtoTextEditorFromSelected();
+      updateRtoGarmentOverlay();
     });
 
     rtoTextsList.appendChild(row);
   });
 }
 
-function addRtoText(rawText) {
-  const text = (rawText || '').trim();
-  if (!text) return;
+function addRtoText(rawText, options = {}) {
+  const { keepSheetOpen = false } = options;
+  const text = (rawText || '').trim() || 'Edit Text';
 
   // Stagger vertical offset slightly so multiple added texts never stack invisibly
   const staggerIdx = rtoTexts.length;
   const anchor = new THREE.Vector3(
-    0.0 + (staggerIdx % 2 === 0 ? 0 : 0.12),
-    0.66 - (staggerIdx * 0.24) % 1.1,
+    0.0 + (staggerIdx % 2 === 0 ? 0 : 0.14),
+    0.58 - (staggerIdx * 0.22) % 0.85,
     0.42
   );
 
@@ -2711,7 +2852,11 @@ function addRtoText(rawText) {
     id: rtoNextTextId++,
     text,
     color: rtoActiveTextColor,
-    fontSize: 16,
+    fontFamily: rtoFontFamily?.value || "'Cormorant Garamond', 'EB Garamond', Georgia, serif",
+    fontWeight: rtoFontWeight?.value || '400',
+    fontSize: Number(rtoFontSize?.value) || 14,
+    textAlign: 'left',
+    opacity: 100,
     visible: true,
     anchor,
     el,
@@ -2722,6 +2867,7 @@ function addRtoText(rawText) {
     if (e.target === resizeHandle) return;
     e.stopPropagation();
     e.preventDefault();
+    selectRtoText(tObj.id);
     enterRtoEditItem('text', tObj.id);
     rtoPendingDragSnapshot = {
       type: 'text',
@@ -2738,6 +2884,7 @@ function addRtoText(rawText) {
     if (phoneFrame.dataset.version !== 'rto' || phoneFrame.dataset.mode !== 'annotate') return;
     e.stopPropagation();
     e.preventDefault();
+    selectRtoText(tObj.id);
     enterRtoEditItem('text', tObj.id);
     rtoPendingDragSnapshot = {
       type: 'text',
@@ -2756,11 +2903,16 @@ function addRtoText(rawText) {
   });
 
   rtoTexts.push(tObj);
+  rtoSelectedTextId = tObj.id;
   renderRtoTextsList();
+  syncRtoTextEditorFromSelected();
+  syncRtoTextEditingHighlight();
   updateRtoGarmentOverlay();
-  // Auto-close sheet & enter focused Undo/Save state right after adding text
-  setRtoSheetOpen(false);
-  setRtoDirty(true, { type: 'text', id: tObj.id, isNew: true });
+
+  if (!keepSheetOpen) {
+    setRtoSheetOpen(false);
+    setRtoDirty(true, { type: 'text', id: tObj.id, isNew: true });
+  }
 }
 
 window.addEventListener('pointermove', (e) => {
@@ -2794,19 +2946,97 @@ window.addEventListener('pointerup', () => {
   syncOrbitEnabled();
 });
 
-btnRtoAddText?.addEventListener('click', () => {
-  if (!rtoTextInput) return;
-  addRtoText(rtoTextInput.value);
-  rtoTextInput.value = '';
-  rtoTextInput.focus();
+rtoFocusedTextInput?.addEventListener('input', () => {
+  const tObj = getSelectedRtoText();
+  if (!tObj) return;
+  tObj.text = rtoFocusedTextInput.value;
+  const textSpan = tObj.el?.querySelector('span:first-child');
+  if (textSpan) textSpan.textContent = tObj.text || ' ';
+  renderRtoTextsList();
+  updateRtoGarmentOverlay();
 });
 
-rtoTextInput?.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    addRtoText(rtoTextInput.value);
-    rtoTextInput.value = '';
+btnRtoFocusedClear?.addEventListener('click', () => {
+  const tObj = getSelectedRtoText();
+  if (!tObj) return;
+  tObj.text = '';
+  if (rtoFocusedTextInput) {
+    rtoFocusedTextInput.value = '';
+    rtoFocusedTextInput.focus();
   }
+  const textSpan = tObj.el?.querySelector('span:first-child');
+  if (textSpan) textSpan.textContent = ' ';
+  renderRtoTextsList();
+  updateRtoGarmentOverlay();
+});
+
+btnRtoAddText?.addEventListener('click', () => {
+  addRtoText('Edit Text', { keepSheetOpen: false });
+  setTimeout(() => {
+    rtoFocusedTextInput?.focus();
+    rtoFocusedTextInput?.select();
+  }, 40);
+});
+
+btnRtoToolbarToggle?.addEventListener('click', () => {
+  if (!rtoTextToolbarWrap) return;
+  const nextOpen = rtoTextToolbarWrap.dataset.open !== 'true';
+  rtoTextToolbarWrap.dataset.open = String(nextOpen);
+  btnRtoToolbarToggle.setAttribute('aria-expanded', String(nextOpen));
+});
+
+rtoFontFamily?.addEventListener('change', () => {
+  const tObj = getSelectedRtoText();
+  if (!tObj) return;
+  tObj.fontFamily = rtoFontFamily.value;
+  updateRtoGarmentOverlay();
+});
+
+rtoFontWeight?.addEventListener('change', () => {
+  const tObj = getSelectedRtoText();
+  if (!tObj) return;
+  tObj.fontWeight = rtoFontWeight.value;
+  updateRtoGarmentOverlay();
+});
+
+rtoFontSize?.addEventListener('change', () => {
+  const tObj = getSelectedRtoText();
+  if (!tObj) return;
+  tObj.fontSize = Number(rtoFontSize.value) || 14;
+  updateRtoGarmentOverlay();
+});
+
+rtoAlignButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const tObj = getSelectedRtoText();
+    if (!tObj) return;
+    tObj.textAlign = btn.dataset.textAlign || 'left';
+    rtoAlignButtons.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    updateRtoGarmentOverlay();
+  });
+});
+
+rtoFillColorInput?.addEventListener('input', () => {
+  const hex = (rtoFillColorInput.value || '#cbb468').toUpperCase();
+  rtoActiveTextColor = hex.toLowerCase();
+  if (rtoFillSwatch) rtoFillSwatch.style.background = hex;
+  if (rtoFillHex) rtoFillHex.textContent = hex;
+  const tObj = getSelectedRtoText();
+  if (!tObj) return;
+  tObj.color = hex.toLowerCase();
+  updateRtoGarmentOverlay();
+});
+
+rtoFillOpacity?.addEventListener('input', () => {
+  const val = Math.max(0, Math.min(100, Number(rtoFillOpacity.value) || 0));
+  const tObj = getSelectedRtoText();
+  if (!tObj) return;
+  tObj.opacity = val;
+  updateRtoGarmentOverlay();
 });
 
 rtoTextSwatches.forEach((sw) => {
