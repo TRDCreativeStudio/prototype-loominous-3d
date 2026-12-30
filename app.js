@@ -104,6 +104,8 @@ const drawPreviewStart = document.getElementById('drawPreviewStart');
 const assignSheet = document.getElementById('assignSheet');
 const assignSheetBackdrop = document.getElementById('assignSheetBackdrop');
 const assignSheetHandle = document.getElementById('assignSheetHandle');
+const assignSheetClose = document.getElementById('assignSheetClose');
+const btnAssignClear = document.getElementById('btnAssignClear');
 const assignBadgeLetter = document.getElementById('assignBadgeLetter');
 const assignTitle = document.getElementById('assignTitle');
 const assignNameInput = document.getElementById('assignNameInput');
@@ -1077,7 +1079,15 @@ function appendTableRowForCustom(item) {
       <span class="col-size">${item.values[3]}</span>
       <span class="col-size">${item.values[4]}</span>
     `;
-    const onActivate = () => selectMeasurement(item.label, true);
+    const onActivate = () => {
+      if (phoneFrame.dataset.mode === 'annotate' && extraClass === 'view-measure-row') {
+        selectedCustomId = item.id;
+        setFocusOpen(true, item.label);
+        syncDeleteButtonState();
+        return;
+      }
+      selectMeasurement(item.label, true);
+    };
     row.addEventListener('click', onActivate);
     row.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -1272,6 +1282,13 @@ function closeAssignSheet(save = false) {
 btnAssignDiscard?.addEventListener('click', () => closeAssignSheet(false));
 assignSheetBackdrop?.addEventListener('click', () => closeAssignSheet(false));
 assignSheetHandle?.addEventListener('click', () => closeAssignSheet(false));
+assignSheetClose?.addEventListener('click', () => closeAssignSheet(false));
+btnAssignClear?.addEventListener('click', () => {
+  if (assignNameInput) {
+    assignNameInput.value = '';
+    assignNameInput.focus();
+  }
+});
 btnAssignSave?.addEventListener('click', () => closeAssignSheet(true));
 assignNameInput?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
@@ -1713,7 +1730,14 @@ function selectMeasurement(key, shouldZoom = true) {
 }
 
 viewMeasureRows.forEach((row) => {
-  const activate = () => selectMeasurement(row.dataset.measure, true);
+  const activate = () => {
+    // Annotation Mode: open the same editable focus state as tapping the line badge
+    if (phoneFrame.dataset.mode === 'annotate') {
+      setFocusOpen(true, row.dataset.measure);
+      return;
+    }
+    selectMeasurement(row.dataset.measure, true);
+  };
   row.addEventListener('click', activate);
   row.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {

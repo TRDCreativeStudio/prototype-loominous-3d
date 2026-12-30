@@ -3372,62 +3372,127 @@ body {
   fill: rgba(203, 180, 104, 0.24);
 }
 
-/* Draw-First Auto-Link Bottom Sheet */
-.assign-header {
-  gap: 10px;
+/* Draw-First Auto-Link Bottom Sheet (dark frosted glass matching reference) */
+#assignSheet.assign-sheet {
+  background: rgba(104, 120, 134, 0.90);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 20px 20px 0 0;
+  color: #ffffff;
+  padding: 0 0 max(20px, env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 32px rgba(8, 19, 34, 0.34);
+}
+
+.assign-sheet .assign-header {
+  padding: 14px 18px 14px;
+  gap: 11px;
+  display: flex;
+  align-items: center;
+}
+
+.assign-sheet .sheet-title {
+  color: #ffffff;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
 .assign-badge {
   width: 24px;
   height: 24px;
   font-size: 11.5px;
+  font-weight: 600;
   background: #cbb468;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.assign-divider {
+  background: rgba(255, 255, 255, 0.16);
+  margin: 0;
 }
 
 .sheet-body.assign-body {
-  padding: 16px 20px 10px;
+  padding: 16px 18px 4px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .assign-field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .assign-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #4f5e6c;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
   letter-spacing: 0.01em;
 }
 
-.assign-input {
-  height: 42px;
-  padding: 0 14px;
-  border-radius: 10px;
-  border: 1.5px solid #cfd6de;
-  background: #f8fafc;
-  color: var(--navy-deep);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 500;
-  outline: none;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+.assign-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid #cbb468;
+  background: rgba(66, 80, 94, 0.54);
+  padding: 0 10px 0 14px;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.assign-input:focus {
-  background: #ffffff;
-  border-color: #031530;
-  box-shadow: 0 0 0 3px rgba(3, 21, 48, 0.1);
+.assign-input-wrap:focus-within {
+  background: rgba(66, 80, 94, 0.72);
+  box-shadow: 0 0 0 2px rgba(203, 180, 104, 0.22);
+}
+
+.assign-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  outline: none;
+}
+
+.assign-input::placeholder {
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.assign-clear-btn {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.88;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, opacity 0.14s ease;
+}
+
+.assign-clear-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  opacity: 1;
 }
 
 .assign-grid-wrap {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .assign-part-chips {
@@ -3437,12 +3502,12 @@ body {
 }
 
 .assign-part-chip {
-  height: 34px;
-  padding: 0 14px;
+  height: 36px;
+  padding: 0 15px;
   border-radius: 999px;
-  border: 1.5px solid #d5dce3;
-  background: #f6f8fa;
-  color: var(--navy-deep);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(66, 80, 94, 0.52);
+  color: rgba(255, 255, 255, 0.94);
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
@@ -3450,12 +3515,12 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
 }
 
 .assign-part-chip:hover {
-  background: #eef2f6;
-  border-color: #aeb8c4;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.36);
 }
 
 .assign-part-chip:active {
@@ -3464,33 +3529,26 @@ body {
 
 .assign-part-chip.is-selected {
   border-color: #cbb468;
-  background: #fbf8ee;
-  color: #6b5820;
-  box-shadow: 0 0 0 2px rgba(203, 180, 104, 0.22);
+  background: rgba(203, 180, 104, 0.22);
+  color: #ffffff;
 }
 
 .assign-part-chip.is-new {
-  border-style: dashed;
-  color: #4f5e6c;
-}
-
-.assign-part-chip.is-new.is-selected {
-  border-style: solid;
-  color: #6b5820;
+  display: none;
 }
 
 .assign-actions {
   display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: 2px;
+  margin-top: 6px;
 }
 
 .assign-btn {
-  height: 42px;
+  height: 46px;
   border-radius: 999px;
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.12s ease, filter 0.15s ease, background-color 0.15s ease;
@@ -3501,20 +3559,20 @@ body {
 }
 
 .assign-btn-discard {
-  border: 1px solid #cbd3dc;
+  border: none;
   background: #ffffff;
-  color: var(--navy-deep);
+  color: #031530;
 }
 
 .assign-btn-discard:hover {
-  background: #f4f6f8;
+  background: #f2f4f7;
 }
 
 .assign-btn-save {
   border: none;
   background: #214e36;
   color: #ffffff;
-  box-shadow: 0 3px 10px rgba(15, 42, 26, 0.24);
+  box-shadow: 0 4px 12px rgba(15, 42, 26, 0.28);
 }
 
 .assign-btn-save:hover {
